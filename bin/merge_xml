@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
+import argparse
 import os
-import sys
 
 # header d'un quiz
 def header_quiz():
@@ -10,40 +10,65 @@ def header_quiz():
     return "\n".join(out)
 
 # fusion des fichiers xml donnés par une liste
-def merge_xml_files(path,files):
-    out=header_quiz()
+def merge_xml_files(path, files):
+    out = [header_quiz()]
+
     for file in files:
-        with open(f"{path}/{file}","r") as f:
-            lines=f.readlines()
-        out+="".join(lines[2:-1])
-    out+="<quiz>"
-    return out
+        file_path = os.path.join(path, file)
+        with open(file_path, "r", encoding="utf-8") as f:
+            for line in f:
+                stripped = line.strip()
+                # On ignore la déclaration XML et les balises <quiz> globales du fichier individuel
+                if stripped.startswith("<?xml") or stripped == "<quiz>" or stripped == "</quiz>":
+                    continue
+                out.append(line)
+
+    out.append("</quiz>")
+    return "".join(out)
 
 # retourne la liste des sous-repertoires
 def lsdir(root):
-    return [ content for content in os.listdir(root) if os.path.isdir(os.path.join(root, content))] 
+    return [ content for content in sorted(os.listdir(root)) if os.path.isdir(os.path.join(root, content))] 
 # retourne la liste des fichiers xml à la racine
 def lsxml(root):
-    return [ content for content in os.listdir(root) if test_extension(content)] 
+    return [ content for content in sorted(os.listdir(root)) if test_extension(content)] 
 # on teste l'extension d'un fichier 
 def test_extension(filename,extension=".xml"):
     return os.path.splitext(filename)[1] == extension
 
 # parcours en profondeur !
-def merge_xml_in_directory(root):
-    #if len(lsdir(root)) == 0 :
-    #    return 
+def merge_xml_in_directory(root, output_file=None):
     for subdir in lsdir(root):
-        merge_xml_in_directory(f"{root}/{subdir}")
-    basename = root.split("/")[-1]
-    parent = os.path.dirname(root) 
-    parent = f"{parent}/" if  parent != "" else parent
-    filename=f"{parent}{basename}.xml"
+        merge_xml_in_directory(os.path.join(root, subdir))
+        
+    if output_file:
+        filename = output_file
+    else:
+        # Si aucun output personnalisé n'est fourni pour la racine, on utilise le comportement par défaut
+        basename = os.path.basename(root)
+        parent = os.path.dirname(root)
+        parent = f"{parent}/" if parent != "" else ""
+        filename = f"{parent}{basename}.xml"
+        
     print(filename)
-    with open(filename,"w") as f :
-        f.write(merge_xml_files(root,lsxml(root)))
+    with open(filename, "w", encoding="utf-8") as f:
+        f.write(merge_xml_files(root, lsxml(root)))
 
 if __name__ == "__main__":
-    assert len(sys.argv) > 1, f"Usage: {sys.argv[0]} <dir>"
-    root = sys.argv[1].replace("/","")
-    merge_xml_in_directory(root)
+    parser = argparse.ArgumentParser(
+        description="Fusionne récursivement des fichiers XML de quiz par dossier."
+    )
+    parser.add_argument(
+        "directory",
+        help="Chemin du dossier racine à traiter"
+    )
+    parser.add_argument(
+        "-o", "--output",
+        help="Nom du fichier XML de sortie pour le dossier racine",
+        default=None
+    )
+
+    args = parser.parse_args()
+    root = args.directory.rstrip("/")
+
+    merge_xml_in_directory(root, output_file=args.output)

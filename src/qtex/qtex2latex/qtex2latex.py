@@ -5,6 +5,7 @@ import argparse
 import re
 import random
 from qtex.common.lib_qtex import readqtex
+from qtex.common.qtex_parser import ParseError
 # -----------------------------------------------------------------
 # join lines d'une liste
 # -----------------------------------------------------------------

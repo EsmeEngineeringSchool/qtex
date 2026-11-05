@@ -32,64 +32,64 @@ tags_a_traduire_par_type={\
                           "shortanswerwiris" : question_tags + general_feedback,
                           "numerical"   : question_tags + general_feedback,
                           "category"    : category_tags }
+ENGINES=["google_trans","google_cloud","libretranslate"]
 #--------------------------------------------------------------------------------------------------
 # choisir parmi les 'engines' disponible pour la traduction
-def translate_text(target,text,engine):
+def translate_text(source,target,text,engine):
     match engine :
         case "google_cloud" :
-            return translate_text_google_cloud(target,text)
+            return translate_text_google_cloud(source,target,text)
         case "libretranslate" : 
-            return translate_text_libretranslate(target,text)
+            return translate_text_libretranslate(source,target,text)
         case "google_trans" :
-            return translate_text_google_trans(target,text)
+            return translate_text_google_trans(source,target,text)
 #--------------------------------------------------------------------------------------------------
 # google trans free
-def translate_text_google_trans(target, text):
+def translate_text_google_trans(source, target, text):
     import asyncio
     from googletrans import Translator
 
     async def TranslateText():
         async with Translator() as translator:
-            result = await translator.translate(text, dest=target)
+            result = await translator.translate(text, src=source, dest=target)
         return result.text
     return asyncio.run(TranslateText())
 #--------------------------------------------------------------------------------------------------
 # requete en local avec translate
-def translate_text_libretranslate(target,text,url="http://localhost:5000/translate"):
+def translate_text_libretranslate(source,target,text,url="http://localhost:5000/translate"):
     data = {
     "q": text,
-    "source": "fr",
+    "source": source,
     "format": "text",
     "target": target}
     response = requests.post(url, data=data)
     response.raise_for_status()
     return response.json()["translatedText"]
 #--------------------------------------------------------------------------------------------------
-def translate_text_google_cloud(target: str, text: str) -> dict:
+def translate_text_google_cloud(source: str, target: str, text: str) -> str:
     """Translates text into the target language.
-    Target must be an ISO 639-1 language code.
+    Source and target must be ISO 639-1 language codes.
     See https://g.co/cloud/translate/v2/translate-reference#supported_languages
     """
     from google.cloud import translate_v2 as translate
     translate_client = translate.Client()
     if isinstance(text, bytes):
         text = text.decode("utf-8")
-    result = translate_client.translate(text, target_language=target,format_ ="html")
+    result = translate_client.translate(text, source_language=source,
+                                        target_language=target, format_="html")
     return html.unescape(result["translatedText"])
 #--------------------------------------------------------------------------------------------------
-def translate_xml(file,target,outpath,engine,tags_config,parser):
+def translate_xml(infile,outfile,source,target,engine,tags_config,parser):
     tags_a_traduire={}
     string_translated_once={}
-    for qtype in tags_a_traduire_par_type.keys() :
-        tags_a_traduire[qtype]=tags_a_traduire_par_type[qtype]
-        if "translate" in tags_config :
-            tags_a_traduire[qtype]+=tags_config["translate"]
+    for qtype,base_tags in tags_a_traduire_par_type.items() :
+        # copie : ne pas modifier les listes partagées entre types
+        tags_a_traduire[qtype]=list(base_tags) + tags_config["translate"]
         for tag in tags_a_traduire[qtype] :
             string_translated_once[tag]=None
 
-    fileout=outpath+os.path.basename(file.name).replace(".xml","_en.xml")
-    print(f"{file.name} -> {fileout}",file=sys.stderr)
-    tree = etree.parse(file, parser)
+    print(f"{infile} -> {outfile}",file=sys.stderr)
+    tree = etree.parse(infile, parser)
     root = tree.getroot()
     # parcourir toutes les questions
     k=0
@@ -101,7 +101,7 @@ def translate_xml(file,target,outpath,engine,tags_config,parser):
             for t in question.xpath(tag.lstrip('/')):
                 if tag not in tags_config["translate_once"] or string_translated_once[tag] is None :
                     if t.text:
-                        translated=translate_text(target,t.text,engine)
+                        translated=translate_text(source,target,t.text,engine)
                         t.text = etree.CDATA(translated) if tag in with_cdata else translated
                         string_translated_once[tag]=translated
                         print(f"q.{k} {qtype} {tag.lstrip('/')} translated -> {translated[:50]}",end='')
@@ -114,7 +114,7 @@ def translate_xml(file,target,outpath,engine,tags_config,parser):
                         if len(string_translated_once[tag]) > 50 : print("...",end='')
                         print()
 
-    tree.write(fileout, encoding="UTF-8", xml_declaration=True, pretty_print=False)
+    tree.write(outfile, encoding="UTF-8", xml_declaration=True, pretty_print=False)
 #--------------------------------------------------------------------------------------------------
 # lecture du fichier de configuration 
 # # [translate]
@@ -147,41 +147,47 @@ def load_tag_config(configfile):
 
     return config
 #--------------------------------------------------------------------------------------------------
-def dir_path(path):
-    return path if os.path.isdir(path) else argparse.ArgumentTypeError(f"readable_dir:{path} is not a valid path")
-#--------------------------------------------------------------------------------------------------
 class CustomFormatter(argparse.RawDescriptionHelpFormatter,argparse.HelpFormatter):
     def __init__(self, prog):
-        super().__init__(prog, max_help_position=52)
+        super().__init__(prog, max_help_position=40)
+
 def parsing_command_line():
-    import os
-    ENGINES=["google_trans","google_cloud","libretranslate"]
     parser = argparse.ArgumentParser(
-            description="xml2xml : Traduction automatique des fichiers XML Moodle\n"
-                        "en ciblant des balises spécifiques selon le type de question.", 
-                         formatter_class=CustomFormatter)
-    parser.add_argument('-t','--target', nargs="?", default="en", help='langue cible de la traduction : en, pt, es')
-    parser.add_argument('-i','--input', nargs='+', type=argparse.FileType('r'),
-                        default=sys.stdin,help='input files (on single or a set)',required=True)
-    parser.add_argument('-o','--outpath', nargs='?', type=dir_path, default='./', help='output path')
-    parser.add_argument('-c','--config', nargs='?', type=argparse.FileType('r'), help='configuration file')
-    parser.add_argument('-gt','--google_trans', action='store_true', default=False, 
-                         help='utiliser l\'api translate de google')
-    parser.add_argument('-g','--google_cloud',   action='store_true', default=False, 
-                         help='utiliser l\'api translate de google-cloud')
-    parser.add_argument('-l','--libretranslate', action='store_true', default=False,
-                         help='utiliser l\'api de libretranslate')
+            description="xml2xml : Traduction automatique d'un fichier XML Moodle\n"
+                        "en ciblant des balises spécifiques selon le type de question.",
+            formatter_class=CustomFormatter)
+    parser.add_argument('input', help='fichier XML Moodle à traduire')
+    parser.add_argument('-o','--output', default=None,
+                        help='fichier de sortie (défaut : <input>_<target>.xml)')
+    parser.add_argument('-t','--target', default='en',
+                        help='langue cible de la traduction : en, pt, es (défaut : en)')
+    parser.add_argument('-s','--source', default='fr',
+                        help='langue source de la traduction (défaut : fr)')
+    parser.add_argument('-e','--engine', choices=ENGINES, default='google_trans',
+                        help='moteur de traduction (défaut : google_trans)')
+    parser.add_argument('-c','--config', type=argparse.FileType('r'),
+                        help='fichier de configuration des tags')
     args = parser.parse_args()
-    engine = next((name for name in ENGINES if getattr(args, name)), None)
-    setattr(args, "engine", engine)
-    #print(args)
+
+    if not os.path.isfile(args.input):
+        parser.error(f"fichier d'entrée introuvable : {args.input}")
+    if args.output is None:
+        base, ext = os.path.splitext(args.input)
+        args.output = f"{base}_{args.target}{ext or '.xml'}"
+    outdir = os.path.dirname(args.output)
+    if outdir and not os.path.isdir(outdir):
+        parser.error(f"le dossier de sortie n'existe pas : {outdir}")
+    if os.path.abspath(args.output) == os.path.abspath(args.input):
+        parser.error("le fichier de sortie doit différer du fichier d'entrée")
     return args
 #--------------------------------------------------------------------------------------------------
 def main():
     args = parsing_command_line()
-    f=args.config
-    tags_from_config_file=load_tag_config(f)
+    tags_from_config_file = load_tag_config(args.config)
     parser = etree.XMLParser(strip_cdata=False, remove_comments=False)
     print(f"translate engine {args.engine}")
-    for file in args.input :
-        translate_xml(file,target=args.target,outpath=args.outpath,engine=args.engine,tags_config=tags_from_config_file,parser=parser)
+    translate_xml(args.input, args.output, source=args.source, target=args.target,
+                  engine=args.engine, tags_config=tags_from_config_file, parser=parser)
+
+if __name__ == "__main__":
+    main()

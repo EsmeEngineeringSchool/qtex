@@ -111,7 +111,6 @@ def description_to_latex(info,outfile):
 def multichoice_to_latex(info,outfile,corrige=True,shuffle=[0,1,2,3]):
     write_question_latex(info,outfile)
     answ=list(zip(info['ANSW_TEXT'],info['ANSW_GRAD'],info['ANSW_IMG']))
-    #random.shuffle(answ)
     answ=[answ[i] for i in shuffle]
     for k, (answ_txt,answ_grad,answ_img) in enumerate(answ):
         outfile.write(ans_to_latex(answ_txt,answ_grad,answ_img,info['PATH'],k,corrige=corrige)+newline(""))
@@ -141,7 +140,6 @@ def multichoice_to_frame(info,outfile,**kwargs):
     out+=[macro("emph",info["Q"])]
     out+=[begin("itemize")]
     answ=list(zip(info['ANSW_TEXT'],info['ANSW_GRAD'],info['ANSW_IMG']))
-    #random.shuffle(answ)
     answ=[answ[i] for i in shuffle]
     for k, (answ_txt,answ_grad,answ_img) in enumerate(answ):
         out+=[ans_to_frame(answ_txt,answ_grad,answ_img,info['PATH'],k,corrige=corrige)]
@@ -190,7 +188,6 @@ def multichoice_to_amc(info,outfile,**kwargs):
     else:
         out+=[end("question")]
     outfile.write(newlines(out))
-    
 # --------------------------------------------------------------------------
 def tikz_matching(k, subq, answ_text, gw=80, dw=80):
     if k == 0:
@@ -215,7 +212,6 @@ def tikz_matching(k, subq, answ_text, gw=80, dw=80):
         node_d = tikz_node(name=f"d{k+1}",options=f"below=0.75cm of d{k}.center,anchor=center,text width={dw}mm,align=right",
                            content=label_tmp)
     return newlines([node_a, node_b, node_c, draw_b, draw_c, node_d])
-
 # --------------------------------------------------------------------------
 def tikz_relie(indices):
     # relie toutes les sous questions à leurs réponses
@@ -231,14 +227,45 @@ def matching_to_latex(info,outfile,corrige=True,shuffle=[0,1,2,3]):
     maxwidth_sub_q, maxwidth_answ_text = (max(map(len,info['SUB_Q']))+8)*1.51323 , (max(map(len,info['ANSW_TEXT']))+8)*1.51323
     indices=[k for k in range(len(info['SUB_Q']))]
     shuff=list(zip(info['ANSW_TEXT'],indices))
-    #random.shuffle(shuff)
     shuff=[shuff[i] for i in shuffle]
     shuff_answ_text,indices=zip(*shuff)
     for k,(subq,answ_text) in enumerate(zip(info['SUB_Q'],shuff_answ_text)) :
         outfile.write(tikz_matching(k,subq,answ_text,gw=maxwidth_sub_q,dw=maxwidth_answ_text))
-    if corrige: outfile.write(tikz_relie(indices))
+    if corrige: 
+        relie_indices = [indices.index(k) for k in range(len(info['SUB_Q']))]
+        outfile.write(tikz_relie(relie_indices))
     outfile.write(end("tikzpicture"))
     outfile.write('}')
+# --------------------------------------------------------------------------
+def matching_to_frame(info,outfile,**kwargs):
+    wooclap=kwargs.get("wooclap_name","")
+    corrige=kwargs.get("corrige",True)
+    shuffle=kwargs.get("shuffle",[0,1,2,3])
+    out=[begin("frame")]
+    if len(wooclap) :
+        out+=[begin("blockWooclap",options=wooclap)]
+    else:
+        out+=[begin("blockQues")]
+    out+=[macro("emph",info["Q"])]
+    out+=[macro('indent')+macro('resizebox','\linewidth')+'{!}{%'+newline()]
+    out+=[begin("tikzpicture")]
+    maxwidth_sub_q, maxwidth_answ_text = (max(map(len,info['SUB_Q']))+8)*1.51323 , (max(map(len,info['ANSW_TEXT']))+8)*1.51323
+    indices=[k for k in range(len(info['SUB_Q']))]
+    shuff=list(zip(info['ANSW_TEXT'],indices))
+    shuff=[shuff[i] for i in shuffle]
+    shuff_answ_text,indices=zip(*shuff)
+    for k,(subq,answ_text) in enumerate(zip(info['SUB_Q'],shuff_answ_text)) :
+        out+=[tikz_matching(k,subq,answ_text,gw=maxwidth_sub_q,dw=maxwidth_answ_text)]
+    if corrige: out+=[tikz_relie(indices)]
+    out+=[end("tikzpicture")]
+    out+=['}']
+    if len(wooclap) : 
+        out+=[end("blockWooclap")]
+    else:
+        out+=[end("blockQues")]
+    out+=[end("frame")]
+    outfile.write(newlines(out))
+    pass
 # --------------------------------------------------------------------------
 def coderunner_to_latex(info,outfile,numlines=18,corrige=True):
     write_question_latex(info,outfile)
@@ -286,7 +313,7 @@ def qtex_to_frame(info,outfile,corrige,shuffle):
         case "multichoice":
             multichoice_to_frame(info,outfile,corrige=corrige,shuffle=shuffle)
         case "matching":
-            matching_to_frame(info,outfile,corrige=corrige)
+            matching_to_frame(info,outfile,corrige=corrige,shuffle=shuffle)
         case _:
             print("\n"f"le type {info['TYPE']} n'est pas disponible au format frame (Beamer/LaTeX)""\n",file=sys.stderr)
     outfile.write("\n")

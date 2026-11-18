@@ -1,9 +1,8 @@
 #!/usr/bin/python3
 import sys
 import os
-from qtex.common.string_     import tab
 from qtex.common.conversion  import png_to_base64
-from qtex.common.lib_qtex    import quellecle, readqtex, default_values_before
+from qtex.common.lib_qtex    import readqtex, default_values_before, tab
 
 # return une chaine vide "" ou "0" en fonction du boléen lue au format qtex 0,1,true,false 
 def qtexbool(v):

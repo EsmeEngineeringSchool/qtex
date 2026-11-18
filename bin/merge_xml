@@ -12,7 +12,6 @@ def header_quiz():
 # fusion des fichiers xml donnés par une liste
 def merge_xml_files(path, files):
     out = [header_quiz()]
-
     for file in files:
         file_path = os.path.join(path, file)
         with open(file_path, "r", encoding="utf-8") as f:
@@ -22,7 +21,6 @@ def merge_xml_files(path, files):
                 if stripped.startswith("<?xml") or stripped == "<quiz>" or stripped == "</quiz>":
                     continue
                 out.append(line)
-
     out.append("</quiz>")
     return "".join(out)
 
@@ -36,11 +34,15 @@ def lsxml(root):
 def test_extension(filename,extension=".xml"):
     return os.path.splitext(filename)[1] == extension
 
-# parcours en profondeur !
 def merge_xml_in_directory(root, output_file=None):
+
+    # parcours en profondeur !
     for subdir in lsdir(root):
         merge_xml_in_directory(os.path.join(root, subdir))
-        
+    #cas d'arrêt 
+    files = lsxml(root)
+    if not files:
+        return
     if output_file:
         filename = output_file
     else:
@@ -49,7 +51,6 @@ def merge_xml_in_directory(root, output_file=None):
         parent = os.path.dirname(root)
         parent = f"{parent}/" if parent != "" else ""
         filename = f"{parent}{basename}.xml"
-        
     print(filename)
     with open(filename, "w", encoding="utf-8") as f:
         f.write(merge_xml_files(root, lsxml(root)))

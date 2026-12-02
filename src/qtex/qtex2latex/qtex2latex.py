@@ -217,8 +217,65 @@ def tikz_relie(indices):
     # relie toutes les sous questions à leurs réponses
     return "\n".join([ f"{macro('draw')}[very thick] (b{k+1}) -- (c{i+1});" for k,i in enumerate(indices)])
 # --------------------------------------------------------------------------
-def matching_to_amc():
-    assert False,f"matching_to_amc : TO BE IMPLEMENTED"
+# Appariement : AMC n'a pas de type « appariement ». Chaque sous-question devient
+# une question AMC dont les choix sont les numéros des réponses (même ordre pour
+# toutes, [o] : AMC ne les mélange pas). Toutes ces questions sont écrites dans le
+# même \element par l'appelant : elles restent donc ensemble et dans l'ordre.
+#   <énoncé>
+#   1. <réponse 1>   2. <réponse 2> ...
+#   \begin{question}{<id>A} A. <sous-question 1>
+#     \begin{choiceshoriz}[o] \wrongchoice{1} \correctchoice{2} ... \end{choiceshoriz}
+#   \end{question}
+#   ...
+def matching_to_amc(info,outfile,**kwargs):
+    shuffle=kwargs.get("shuffle",list(range(len(info['ANSW_TEXT']))))
+    n=min(len(info['SUB_Q']),len(info['ANSW_TEXT']))
+    # réponses dans l'ordre mélangé ; position[i] = numéro (à partir de 0) de la réponse i
+    ordre=[i for i in shuffle if i < len(info['ANSW_TEXT'])]
+    ordre+=[i for i in range(len(info['ANSW_TEXT'])) if i not in ordre]
+    position={i:k for k,i in enumerate(ordre)}
+    ident=info["ID"].replace("_","")
+    out=[info["Q"]]
+    if len(info["EXTRA_Q_LONG"]) : out+=[info["EXTRA_Q_LONG"]]
+    out+=[macro("par")]
+    out+=[begin("enumerate")]
+    out+=[f"{macro('item')} {info['ANSW_TEXT'][i]}" for i in ordre]
+    out+=[end("enumerate")]
+    for k in range(n):
+        lettre=chr(65+k)
+        out+=[begin("question",arguments=f"{ident}{lettre}")]
+        out+=[f"{macro('textbf',lettre+'.')} {info['SUB_Q'][k]}"]
+        out+=[begin("choiceshoriz",options="o")]
+        for j in range(len(ordre)):
+            out+=[macro("correctchoice" if j==position[k] else "wrongchoice",str(j+1))]
+        out+=[end("choiceshoriz")]
+        out+=[end("question")]
+    outfile.write(newlines(out))
+# --------------------------------------------------------------------------
+# Réponse numérique : \AMCnumericChoices (l'étudiant code les chiffres).
+# Entier ou décimal ; nombre de chiffres = au moins 2, pour ne pas révéler
+# qu'une réponse n'a qu'un chiffre. Seule la première réponse notée est utilisée.
+#   \begin{question}{<id>} <énoncé> \AMCnumericChoices{700}{digits=3,...} \end{question}
+def numerical_to_amc(info,outfile,**kwargs):
+    reponses=[t for t,g in zip(info['ANSW_TEXT'],info['ANSW_GRAD']) if float(g) > 0] or info['ANSW_TEXT']
+    valeur=reponses[0].strip()
+    try:
+        float(valeur)
+    except ValueError:
+        raise SystemExit(f"{info['ID']} : réponse numérique invalide : {valeur!r}")
+    signe = valeur.startswith("-")
+    entier,_,decimales = valeur.lstrip("+-").partition(".")
+    options=[f"digits={max(2,len(entier.lstrip('0')) or 1)}",
+             f"decimals={len(decimales)}",
+             f"sign={'true' if signe else 'false'}",
+             "scoreexact=1","scoreapprox=0"]
+    # questionmult : AMC coche une case par chiffre (plusieurs « bonnes réponses »)
+    out=[begin("questionmult",arguments=info["ID"].replace("_",""))]
+    out+=[info["Q"]]
+    if len(info["EXTRA_Q_LONG"]) : out+=[info["EXTRA_Q_LONG"]]
+    out+=[macro("AMCnumericChoices",valeur)+"{"+",".join(options)+"}"]
+    out+=[end("questionmult")]
+    outfile.write(newlines(out))
 # --------------------------------------------------------------------------
 def matching_to_latex(info,outfile,corrige=True,shuffle=[0,1,2,3]):
     write_question_latex(info,outfile)
@@ -323,9 +380,11 @@ def qtex_to_amc(info,outfile,corrige,shuffle):
         case "multichoice":
             multichoice_to_amc(info,outfile,corrige=corrige,shuffle=shuffle)
         case "matching":
-            matching_to_amc()
+            matching_to_amc(info,outfile,corrige=corrige,shuffle=shuffle)
+        case "numerical":
+            numerical_to_amc(info,outfile)
         case _:
-            print("\n"f"le type {info['TYPE']} n'est pas disponible au format frame (Beamer/LaTeX)""\n",file=sys.stderr)
+            print("\n"f"le type {info['TYPE']} n'est pas disponible au format AMC""\n",file=sys.stderr)
     outfile.write("\n")
 #--------------------------------------------------------------------------------------------------
 def check_shuffle(value):

@@ -375,6 +375,8 @@ LATEX_ESC_RE = re.compile("[" + re.escape("".join(LATEX_ESC)) + "]")
 def html_to_tex(info):
     filters=[]
     filters+=[lambda t : LATEX_ESC_RE.sub(lambda m: LATEX_ESC[m.group()], t)]
+    # <br> (ex. contenu d'un fichier ligne par ligne dans un <tt>) : saut de ligne LaTeX
+    filters+=[lambda t : re.sub(r"<br\s*/?>[ \t]*\n?", r"\\newline{}\n", t, flags=re.IGNORECASE)]
     filters+= [lambda t: re.sub(r"<tt>(.*?)</tt>",lambda m: r"\texttt{" + m.group(1).replace("'", r"\textquotesingle{}") + "}",t,flags=re.DOTALL)]
     filters+=[lambda t : re.sub(r"<strong>(.*?)</strong>", r"\\textbf{\1}", t)]
     filters+=[lambda t : re.sub(r"<p>(.*?)</p>", r"\1", t, flags=re.DOTALL)]

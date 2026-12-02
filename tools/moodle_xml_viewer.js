@@ -111,7 +111,43 @@ function renderPage() {
             div.appendChild(form);
             div.appendChild(button);
         }
+        else if (q.type === "matching") {
+           const form = document.createElement("form");
+            form.className = "matching-container";
 
+            // réponses uniques (distracteurs inclus), mélangées une seule fois pour tous les menus
+            const choices = [...new Set(q.pairs.map(p => p.answer).filter(a => a !== ""))];
+            shuffle(choices);
+
+            q.pairs.forEach(p => {
+                if (p.html.trim() === "") return;   // distracteur : pas de ligne
+        
+                const row = document.createElement("div");
+                row.className = "matching-row";
+
+                const stem = document.createElement("div");
+                stem.className = "matching-stem";
+                stem.innerHTML = p.html;
+
+                const select = document.createElement("select");
+                select.dataset.correct = p.answer;
+                select.add(new Option("Choisir...", ""));
+                choices.forEach(c => select.add(new Option(htmlToText(c), c)));
+
+                row.appendChild(stem);
+                row.appendChild(select);
+                form.appendChild(row);
+            });
+
+            const button = document.createElement("button");
+            button.type = "button";
+            button.textContent = "Valider";
+            button.style.marginTop = "10px";
+            button.onclick = () => window.correctMatching(form);
+
+            div.appendChild(form);
+            div.appendChild(button);
+        }
         questionsDiv.appendChild(div);
     });
 

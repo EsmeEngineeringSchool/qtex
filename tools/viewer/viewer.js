@@ -3,6 +3,12 @@ let currentPage = 0;
 const QUESTIONS_PER_PAGE=5;
 let questionsDiv;
 
+function htmlToText(html) {
+    const tmp = document.createElement("div");
+    tmp.innerHTML = html;
+    return tmp.textContent.trim();
+}
+
 function getSourceFromURL() {
   const params = new URLSearchParams(window.location.search);
   return params.get("src");
@@ -53,14 +59,20 @@ function extractQuestions(xmlText, sourceName) {
         if (type === "category") return;
 
         allQuestions.push({
-            type,
-            title: q.querySelector("name > text")?.textContent ?? "(sans titre)",
-            html: q.querySelector("questiontext > text")?.textContent ?? "",
-            answers: Array.from(q.querySelectorAll("answer")).map(a => ({
-                html: a.querySelector("text")?.textContent ?? "",
-                fraction: parseFloat(a.getAttribute("fraction") ?? "0")
-            })),
-            source: sourceName
+        type,
+        title: q.querySelector("name > text")?.textContent ?? "(sans titre)",
+        html: q.querySelector("questiontext > text")?.textContent ?? "",
+        answers: Array.from(q.querySelectorAll("answer")).map(a => ({
+            html: a.querySelector("text")?.textContent ?? "",
+            fraction: parseFloat(a.getAttribute("fraction") ?? "0")
+        })),
+        pairs: type === "matching"
+            ? Array.from(q.querySelectorAll("subquestion")).map(sq => ({
+                html:   sq.querySelector("text")?.textContent ?? "",
+                answer: sq.querySelector("answer > text")?.textContent ?? ""
+              }))
+            : [],
+        source: sourceName
         });
     });
 }
@@ -111,6 +123,43 @@ function renderQuestion() {
             div.appendChild(form);
             div.appendChild(button);
         }
+        else if (q.type === "matching") {
+            const form = document.createElement("form");
+            form.className = "matching-container";
+
+            // réponses uniques (distracteurs inclus), mélangées une seule fois pour tous les menus
+            const choices = [...new Set(q.pairs.map(p => p.answer).filter(a => a !== ""))];
+            shuffle(choices);
+
+            q.pairs.forEach(p => {
+                if (p.html.trim() === "") return;   // distracteur : pas de ligne
+
+                const row = document.createElement("div");
+                row.className = "matching-row";
+
+                const stem = document.createElement("div");
+                stem.className = "matching-stem";
+                stem.innerHTML = p.html;
+
+                const select = document.createElement("select");
+                select.dataset.correct = p.answer;
+                select.add(new Option("Choisir...", ""));
+                choices.forEach(c => select.add(new Option(htmlToText(c), c)));
+
+                row.appendChild(stem);
+                row.appendChild(select);
+                form.appendChild(row);
+            });
+
+            const button = document.createElement("button");
+            button.type = "button";
+            button.textContent = "Valider";
+            button.style.marginTop = "10px";
+            button.onclick = () => window.correctMatching(form);
+    
+            div.appendChild(form);
+            div.appendChild(button);
+        }
         questionsDiv.appendChild(div);
     });
     if (window.MathJax) {
@@ -135,3 +184,18 @@ window.correctQuestion = function(form) {
     });
 };
 
+window.correctMatching = function(form) {
+    form.querySelectorAll(".matching-row").forEach(row => {
+        const select = row.querySelector("select");
+        const ok = select.value === select.dataset.correct;
+        select.disabled = true;
+        row.classList.add(ok ? "correct" : "incorrect");
+        if (!ok) {
+            const sol = document.createElement("div");
+            sol.className = "matching-solution";
+            sol.innerHTML = "Réponse attendue : " + select.dataset.correct;
+            row.appendChild(sol);
+        }
+    });
+    if (window.MathJax) MathJax.typesetPromise([form]);
+};

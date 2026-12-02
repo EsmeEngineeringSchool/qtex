@@ -33,10 +33,11 @@ done
 mkdir -p "$BUILD"
 [ ! -f "$TEMPLATE" ] && { echo "Template LaTeX introuvable"; exit 1; }
 cp "$TEMPLATE" "$TEX_OUTPUT"
-SHUFFLE=$(shuf -i 0-3 | paste -sd' ')
-qtex2frame -i ${QTEX} -s ${SHUFFLE} >> $TEX_OUTPUT
+# même graine pour la question et son corrigé : même ordre des propositions
+SEED=$RANDOM
+qtex2frame -i ${QTEX} --seed ${SEED} >> $TEX_OUTPUT
 if $CORRIGE; then 
-    qtex2frame --corrige -i ${QTEX} -s ${SHUFFLE} >> $TEX_OUTPUT
+    qtex2frame --corrige -i ${QTEX} --seed ${SEED} >> $TEX_OUTPUT
 fi
 echo "\end{document}" >> $TEX_OUTPUT 
 pdflatex -output-directory $BUILD $TEX_OUTPUT > $LOG_OUTPUT 2>&1 

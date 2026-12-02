@@ -232,7 +232,7 @@ def matching_to_latex(info,outfile,corrige=True,shuffle=[0,1,2,3]):
     for k,(subq,answ_text) in enumerate(zip(info['SUB_Q'],shuff_answ_text)) :
         outfile.write(tikz_matching(k,subq,answ_text,gw=maxwidth_sub_q,dw=maxwidth_answ_text))
     if corrige: 
-        relie_indices = [indices.index(k) for k in range(len(info['SUB_Q']))]
+        relie_indices = [indices.index(k) for k in range(len(indices))]
         outfile.write(tikz_relie(relie_indices))
     outfile.write(end("tikzpicture"))
     outfile.write('}')
@@ -256,7 +256,9 @@ def matching_to_frame(info,outfile,**kwargs):
     shuff_answ_text,indices=zip(*shuff)
     for k,(subq,answ_text) in enumerate(zip(info['SUB_Q'],shuff_answ_text)) :
         out+=[tikz_matching(k,subq,answ_text,gw=maxwidth_sub_q,dw=maxwidth_answ_text)]
-    if corrige: out+=[tikz_relie(indices)]
+    if corrige:
+        relie_indices = [indices.index(k) for k in range(len(indices))]
+        out+=[tikz_relie(relie_indices)]
     out+=[end("tikzpicture")]
     out+=['}']
     if len(wooclap) : 
@@ -334,9 +336,36 @@ def check_shuffle(value):
         ivalue = int(value)
     except ValueError:
         raise argparse.ArgumentTypeError(f"{value} n'est pas un entier")
-    if ivalue < 0 or ivalue > 3:
-        raise argparse.ArgumentTypeError(f"{value} doit être entre 0 et 3")
+    if ivalue < 0:
+        raise argparse.ArgumentTypeError(f"{value} doit être positif ou nul")
     return ivalue
+#--------------------------------------------------------------------------------------------------
+# nombre d'éléments mélangés : propositions (multichoice) ou paires (matching)
+def nb_elements(info):
+    match info["TYPE"]:
+        case "matching":
+            return min(len(info["SUB_Q"]), len(info["ANSW_TEXT"]))
+        case _:
+            return len(info.get("ANSW_TEXT") or [])
+#--------------------------------------------------------------------------------------------------
+# permutation des éléments d'une question :
+#   - shuffle donné (-s) : la même permutation pour toutes les questions, elle doit
+#     contenir exactement les indices 0..n-1 ;
+#   - seed donnée (--seed) : permutation tirée avec la graine "<seed>:<ID>", donc
+#     identique pour l'énoncé et le corrigé, et pour deux questions de même nom
+#     (version française et anglaise) ;
+#   - sinon : permutation aléatoire.
+def permutation(info, shuffle=None, seed=None):
+    n = nb_elements(info)
+    if shuffle is not None:
+        if sorted(shuffle) != list(range(n)):
+            raise SystemExit(f"{info['ID']} : -s {' '.join(map(str, shuffle))} n'est pas "
+                             f"une permutation de 0..{n-1} ({n} éléments à mélanger)")
+        return list(shuffle)
+    ordre = list(range(n))
+    rng = random.Random(f"{seed}:{info['ID']}") if seed is not None else random
+    rng.shuffle(ordre)
+    return ordre
 #--------------------------------------------------------------------------------------------------
 # main parsing function
 def parsing():
@@ -347,7 +376,13 @@ def parsing():
                         default=sys.stdout, help='output file or stdout')
     parser.add_argument('-c','--corrige',   action='store_true', default=False, 
                          help='générer la version corrigée de la question')
-    parser.add_argument('-s','--shuffle',type=check_shuffle, nargs=4,metavar=('I1','I2','I3','I4'), help='Permutation des indices (4 entiers uniques entre 0 et 3)')
+    melange = parser.add_mutually_exclusive_group()
+    melange.add_argument('-s','--shuffle',type=check_shuffle, nargs='+',metavar='I',
+                         help='permutation des indices, appliquée à toutes les questions '
+                              '(ex. 2 0 3 1 pour 4 propositions)')
+    melange.add_argument('--seed',
+                         help='graine du mélange : même ordre pour l\'énoncé et le corrigé '
+                              '(et pour les versions FR/EN d\'une même question)')
     args = parser.parse_args()
     output=args.output
     if output.name !="<stdout>":
@@ -355,10 +390,7 @@ def parsing():
         output.truncate()
     path=os.path.dirname(args.input[0].name)+'/'
     filespath=args.input
-    if args.shuffle is None :
-        args.shuffle=[k for k in range(4)]
-        random.shuffle(args.shuffle)
-    return path,filespath,output,args.corrige,args.shuffle
+    return path,filespath,output,args.corrige,(args.shuffle,args.seed)
 #--------------------------------------------------------------------------------------------------
 LATEX_ESC = {
     "\\": r"\textbackslash{}",
@@ -417,7 +449,7 @@ def main_qtex_to_latex():
         if file.name.endswith("category.qtex"): continue
         info=read_or_exit(path, file)          # ← remplace readqtex(path,file)
         html_to_tex(info)
-        qtex_to_latex(info,outfile,corrige,shuffle)
+        qtex_to_latex(info,outfile,corrige,permutation(info,*shuffle))
         printinfodebug(file,info)
 #--------------------------------------------------------------------------------------------------
 def main_qtex_to_frame():
@@ -426,7 +458,7 @@ def main_qtex_to_frame():
         if file.name.endswith("category.qtex"): continue
         info=read_or_exit(path, file)          # ← remplace readqtex(path,file)
         html_to_tex(info)
-        qtex_to_frame(info,outfile,corrige,shuffle)
+        qtex_to_frame(info,outfile,corrige,permutation(info,*shuffle))
         printinfodebug(file,info)
 #--------------------------------------------------------------------------------------------------
 def main_qtex_to_amc():
@@ -435,7 +467,7 @@ def main_qtex_to_amc():
         if file.name.endswith("category.qtex"): continue
         info=read_or_exit(path, file)          # ← remplace readqtex(path,file)
         html_to_tex(info)
-        qtex_to_amc(info,outfile,corrige,shuffle)
+        qtex_to_amc(info,outfile,corrige,permutation(info,*shuffle))
         printinfodebug(file,info)
 
 

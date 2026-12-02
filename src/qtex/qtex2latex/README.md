@@ -22,6 +22,20 @@ Le script nécessite Python 3.10+ et la bibliothèque `qtex` :
 
 - `-i, --input` : Fichier(s) d'entrée QTEX (obligatoire)
 - `-o, --output` : Fichier de sortie LaTeX (par défaut : sortie standard)
+- `-c, --corrige` : version corrigée de la question
+- `--seed GRAINE` : mélange reproductible des propositions (ou des paires d'un appariement).
+  La permutation est tirée avec la graine `GRAINE:<nom du fichier>` : elle est la même pour
+  l'énoncé et le corrigé, et pour deux fichiers de même nom (versions française et anglaise).
+- `-s, --shuffle I ...` : permutation imposée à toutes les questions ; elle doit contenir
+  exactement les indices `0..n-1` (n = nombre de propositions ou de paires).
+
+Sans `--seed` ni `-s`, l'ordre est aléatoire à chaque appel : pour produire un énoncé
+et son corrigé, il faut donc passer la même `--seed` aux deux appels.
+
+```bash
+qtex2latex --seed 2026 -i q.qtex             > enonce.tex
+qtex2latex --seed 2026 -i q.qtex --corrige   > corrige.tex
+```
 
 ### Exemples
 

@@ -47,6 +47,7 @@ usage()
     echo -e "-l/--lang   [lang]   : langue de l'examen"
     echo -e "-a/--annee  [annee]  : année scolaire (default = 2022-2023)"
     echo -e "-d/--date   [date]   : date de l'examen (default = None)"
+    echo -e "-s/--seed   [graine] : graine du mélange des propositions (default = aléatoire)"
     exit 1
 }
 parameters()
@@ -65,6 +66,7 @@ parameters()
     echo "promo               : ${promo}"
     echo "année               : ${annee}"
     echo "date de l'examen    : ${dateEx}"
+    echo "graine du mélange   : ${seed}"
     echo "fichier en sortie   : ${OUTPUT}"
     echo
     echo "------------------------------------------------------------------------------"
@@ -141,6 +143,9 @@ do
         -a|--annee) 
             annee=$2
             shift;;
+        -s|--seed) 
+            seed=$2
+            shift;;
     esac
     shift
 done
@@ -153,6 +158,9 @@ done
 [ -z "${lang}"    ] && echo "ERR: lang manquant" && usage && exit 1
 [ -z "${annee}"   ] && echo "ERR: année manquante" && usage && exit 1
 [ -z "${qtex}"    ] && echo "ERR: dossier des questions manquant" && usage && exit 1 
+# graine du mélange des propositions : la même pour le corrigé et l'énoncé,
+# sinon les lettres des bonnes réponses du corrigé ne correspondent pas à l'énoncé
+seed=${seed:-$RANDOM}
 # ------------------------------------------------------------------------------
 # filtrer le template en fonction des paramètres 
 for corrige in true false
@@ -233,9 +241,9 @@ do
         printf "\rtraitement des questions : %2.0f %% " $(echo "($kques/$nb_qtex)*100" | bc -l)
         if [ $TEXAM == "CORRIGE" ]
         then
-            qtex2latex --corrige -i $QUES >> ${!TEX_OUTPUT} 
+            qtex2latex --corrige --seed "$seed" -i $QUES >> ${!TEX_OUTPUT} 
         else
-            qtex2latex -i $QUES >> ${!TEX_OUTPUT}
+            qtex2latex --seed "$seed" -i $QUES >> ${!TEX_OUTPUT}
         fi
         # next question 
         kques=$((kques+1))

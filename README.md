@@ -14,6 +14,9 @@ D'autres scripts utiles:
                 fichier global prêt à être importé dans Moodle.
 - `qtex2exam` : utilise `qtex2latex` pour générer un examen LaTeX en utilisant le template examen 
                   du dépôt [templatesLaTex](https://github.com/EsmeEngineeringSchool/templatesLaTeX)
+- `qtex2wooclap` : génère le fichier CSV d'import **Wooclap** (questions `multichoice`, `truefalse`
+                 et `matching`) ; le code `<tt>` devient `$\texttt{...}$` (KaTeX), ou reste en texte
+                 brut avec `--texte`. Ex. : `qtex2wooclap -i *.qtex -o seance03.csv`
 - `tex_2qtex` : script de conversion du vieux format `tex_`[^2] vers qtex
 
 ### Visualisation rapide d’un XML Moodle

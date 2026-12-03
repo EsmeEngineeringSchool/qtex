@@ -5,6 +5,8 @@ Monodépôt[^1] contenant les trois sous-modules QTeX :
 - `qtex2xml`   : conversion QTeX → XML
 - `qtex2latex` : conversion QTeX → LaTeX
 - `qtex2amc`   : utilise `qtex2latex` pour générer une version AMC (auto-multiple-choice) de la question
+                 (multichoice, numerical via `\AMCnumericChoices`, matching : une question AMC par
+                 sous-question, à écrire dans un seul `\element`)
 - `xml2xml`    : transformations XML → XML (traduction)
 
 D'autres scripts utiles:

@@ -29,12 +29,12 @@ LOG_OUTPUT=${BUILD}/pdflatex.log
 mkdir -p "$BUILD"
 [ ! -f "$TEMPLATE" ] && echo "LaTeX template not found" && exit 1
 cat ${TEMPLATE} > $TEX_OUTPUT
-shuff=$(shuf -i 0-3 | tr '\n' ' ')
+seed=$RANDOM
 if [ -z $CORRIGE ] 
 then 
-    qtex2latex -i ${QTEX} -s $shuff >> $TEX_OUTPUT
+    qtex2latex -i ${QTEX} --seed $seed >> $TEX_OUTPUT
 else
-    qtex2latex --corrige -i ${QTEX} -s $shuff >> $TEX_OUTPUT
+    qtex2latex --corrige -i ${QTEX} --seed $seed >> $TEX_OUTPUT
 fi
 echo "\end{document}" >> $TEX_OUTPUT 
 pdflatex -output-directory $BUILD $TEX_OUTPUT > $LOG_OUTPUT 2>&1 

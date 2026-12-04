@@ -81,12 +81,16 @@ parameters()
 # -------------------------------------------------------------------
 #  working directories
 # -------------------------------------------------------------------
-QTEX_ROOT="/home/filipe/dev/qtex"
+# Racine du dépôt : la variable d'environnement QTEX_ROOT si elle est définie,
+# sinon le dossier parent de bin/ où se trouve ce script (realpath suit les liens
+# symboliques, par exemple ~/bin/qtex2exam -> <dépôt>/bin/qtex2exam).
+QTEX_ROOT="${QTEX_ROOT:-$(dirname "$(dirname "$(realpath "$0")")")}"
 QTEX_SRC="$QTEX_ROOT/src"
 QTEX_TESTS="$QTEX_ROOT/tests"
 QTEX_QTEX2LATEX_ROOT="$QTEX_SRC/qtex/qtex2latex/"
 TEMPLATE_ROOT="$QTEX_QTEX2LATEX_ROOT/templates/"
-BUILD="$QTEX_TESTS/build"
+# dossier de compilation : QTEX_BUILD si définie, sinon tests/build du dépôt
+BUILD="${QTEX_BUILD:-$QTEX_TESTS/build}"
 
 TEMPLATE_EXAMEN=$TEMPLATE_ROOT/template_examen.tex
 TEMPLATE_FILTRE_ENONCE=$BUILD/template_filtre_enonce.tex

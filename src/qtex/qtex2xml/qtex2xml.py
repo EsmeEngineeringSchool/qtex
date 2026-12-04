@@ -90,7 +90,7 @@ def octextcdataimagebase64xml(nombalise,*args,cdata="",path_img="",indent=0):
                png_to_base64(path_img)+cxml("file")+\
                tab(indent)+cxml(nombalise)
     else:
-        return octextcdataxml(nombalise,args,cdata,indent)
+        return octextcdataxml(nombalise,*args,cdata=cdata,indent=indent)
 #--------------------------------------------------------------------------------------------------
 # answer in xml (multichoice,numerical)
 def xml_answer(info,data,outfile,indent=0):

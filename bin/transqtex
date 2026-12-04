@@ -43,7 +43,7 @@ if __name__ == "__main__":
             text = translate_text("en", e.value)
         else:
             text = e.value
-        if e.kind == "long":
+        if e.long:
             print(f"#{e.key}", file=output)
             print(text, file=output)
             print(f"#END {e.key}", file=output)

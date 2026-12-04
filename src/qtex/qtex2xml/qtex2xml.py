@@ -1,6 +1,7 @@
 #!/usr/bin/python3
 import sys
 import os
+from xml.sax.saxutils import escape
 from qtex.common.conversion  import png_to_base64
 from qtex.common.lib_qtex    import readqtex, default_values_before, tab
 
@@ -50,7 +51,9 @@ def textcdataxml(text=None):
 
 #--------------------------------------------------------------------------------------------------
 # <nombalise><text>valeur</text></nombalise>
+# valeur hors CDATA : &, < et > sont échappés pour que le XML reste valide
 def octextxml(nombalise,*args,text="",indent=0):
+    text = escape(text) if text else text
     return oxml(nombalise,*args)+\
            textxml(text)+\
            cxml(nombalise) if not indent else \
@@ -409,7 +412,7 @@ def xml_question(info,outfile,indent=0):
     if info["TYPE"] not in ["category","description"] : 
         outfile.write((indent+1)*'\t'+oxml("tags")+'\n')
         for tag in info["TAGS"].split():
-            outfile.write((indent+2)*'\t'+ocxml("tag",valeur=textxml(tag)))
+            outfile.write((indent+2)*'\t'+ocxml("tag",valeur=textxml(escape(tag))))
         outfile.write((indent+1)*'\t'+cxml("tags"))
     
     #END OF QUESTION

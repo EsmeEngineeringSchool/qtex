@@ -96,7 +96,9 @@ def ans_to_frame(answ_text,answ_grad,answ_img,path,index,corrige=True):
 def ans_to_amc(answ_text,answ_img,path):
     if not len(answ_img) :
         return f"{answ_text}"
-    print("TODO : gérer les images avec AMC")
+    # même rendu que ans_to_latex : "<fichier> <largeur> <hauteur>"
+    filepath_img = path + answ_img.split(" ")[0]
+    return f"\\includegraphics[width=0.5\\linewidth]{{{filepath_img}}}"
 # --------------------------------------------------------------------------
 def write_question_latex(info,outfile):
     if len(info["EXTRA_Q_LONG"]) :

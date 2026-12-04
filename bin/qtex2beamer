@@ -2,7 +2,7 @@
 set -euo pipefail
 usage()
 {
-    echo "Usage: $0 [-c] -i <input_qtex_file>" 
+    echo "Usage: $0 [-c] [-n] -i <input_qtex_file>  (-c : corrigé, -n : sans ouvrir mupdf)"
     exit 1
 }
 #Quelques variables de chemin
@@ -18,7 +18,7 @@ LOG_OUTPUT=${BUILD}/pdflatex.log
 CORRIGE=false
 QTEX=""
 VIEW=true
-while getopts ":ci:" opt; do
+while getopts ":ci:n" opt; do
     case "$opt" in
         c)  CORRIGE=true ;;
         i)  QTEX="$OPTARG" ;;

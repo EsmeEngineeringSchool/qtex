@@ -463,6 +463,11 @@ LATEX_ESC = {
     "~":  r"\textasciitilde{}",
 }
 LATEX_ESC_RE = re.compile("[" + re.escape("".join(LATEX_ESC)) + "]")
+# annule LATEX_ESC (chemins de fichiers déjà échappés, ex. src d'une balise <img>)
+def latex_unescape(t):
+    for c, esc in LATEX_ESC.items():
+        if c != "\\": t = t.replace(esc, c)
+    return t.replace(LATEX_ESC["\\"], "\\")
 def html_to_tex(info):
     filters=[]
     filters+=[lambda t : LATEX_ESC_RE.sub(lambda m: LATEX_ESC[m.group()], t)]
@@ -478,10 +483,13 @@ def html_to_tex(info):
     filters+=[lambda t : re.sub(r"&amp;", r"\\&", t)]
     filters+=[lambda t : re.sub(r"&gt;", r">", t)]
     filters+=[lambda t : re.sub(r"&lt;", r"<", t)]
-    filters+=[lambda t : re.sub(r"<img[^>]*\bsrc=\"([^\"]+)\"[^>]*>",r"\\begin{center}\n\\includegraphics[width=0.5\\linewidth]{\1}\\end{center}\n",t,flags=re.DOTALL)]
+    filters+=[lambda t : re.sub(r"<img[^>]*\bsrc=\"([^\"]+)\"[^>]*>",
+                                lambda m: "\\begin{center}\n\\includegraphics[width=0.5\\linewidth]{"+latex_unescape(m.group(1))+"}\\end{center}\n",
+                                t,flags=re.DOTALL)]
     filters+=[lambda t : re.sub(r"@@PLUGINFILE@@",rf"{info['PATH']}assets",t,flags=re.DOTALL)]
     for key in info :
-        if key in ["CR_PRELOAD","CR_ANSWER","ID","NAME"] : continue
+        # code, identifiants et chemins de fichiers : pas d'échappement LaTeX
+        if key in ["CR_PRELOAD","CR_ANSWER","ID","NAME","PATH","Q_IMG","ANSW_IMG"] : continue
         for f in filters:
             if info[key] is not None :
                 if isinstance(info[key],list):

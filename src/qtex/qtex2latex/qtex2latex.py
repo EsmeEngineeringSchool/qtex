@@ -481,7 +481,8 @@ def html_to_tex(info):
     filters+=[lambda t : re.sub(r"<img[^>]*\bsrc=\"([^\"]+)\"[^>]*>",r"\\begin{center}\n\\includegraphics[width=0.5\\linewidth]{\1}\\end{center}\n",t,flags=re.DOTALL)]
     filters+=[lambda t : re.sub(r"@@PLUGINFILE@@",rf"{info['PATH']}assets",t,flags=re.DOTALL)]
     for key in info :
-        if key in ["CR_PRELOAD","CR_ANSWER","ID","NAME"] : continue
+        # code, identifiants et chemins de fichiers : pas d'échappement LaTeX
+        if key in ["CR_PRELOAD","CR_ANSWER","ID","NAME","PATH","Q_IMG","ANSW_IMG"] : continue
         for f in filters:
             if info[key] is not None :
                 if isinstance(info[key],list):

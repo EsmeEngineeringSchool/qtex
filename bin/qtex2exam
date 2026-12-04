@@ -206,13 +206,12 @@ parameters
 # le même ordre pour les deux documents générés)
 if [ -n "${orderFile}" ]
 then
-    tmp_qtex=$(cat ${orderFile})
-    for ques in ${tmp_qtex} 
-    do
-        echo $(realpath ${qtex}/${ques}) 
-    done > tmp_qtex
-    RANDOM_QTEX=$(cat tmp_qtex)
-    rm tmp_qtex
+    # un nom de fichier par mot du fichier d'ordre, relatif au dossier des questions
+    RANDOM_QTEX=$(for ques in $(cat "${orderFile}")
+                  do
+                      realpath "${qtex%/}/${ques}"
+                  done)
+    nb_qtex=$(echo "${RANDOM_QTEX}" | wc -l)
 else
     # toutes les questions dans qtex
     if [ -d $qtex ] 

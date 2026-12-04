@@ -163,6 +163,12 @@ done
 seed=${seed:-$RANDOM}
 # ------------------------------------------------------------------------------
 # filtrer le template en fonction des paramètres 
+# échappe \, / et & pour la partie remplacement de sed : un titre comme
+# "Réseaux \& Systèmes" ou une date "04/12/2026" doit passer tel quel
+sed_echap()
+{
+    printf '%s' "$1" | sed -e 's/[\/&]/\\&/g'
+}
 for corrige in true false
 do
     if [ "$corrige" = "true" ]; then
@@ -170,14 +176,14 @@ do
     else
         TMPOUT="$TEMPLATE_FILTRE_ENONCE"
     fi
-    sed -e "s/__MODULE__/${module}/" \
-        -e "s/__DATE__/${dateEx}/" \
-        -e "s/__PROMO__/${promo}/" \
-        -e "s/__LANG__/${lang}/" \
+    sed -e "s/__MODULE__/$(sed_echap "${module}")/" \
+        -e "s/__DATE__/$(sed_echap "${dateEx}")/" \
+        -e "s/__PROMO__/$(sed_echap "${promo}")/" \
+        -e "s/__LANG__/$(sed_echap "${lang}")/" \
         -e "s/__CORRIGE__/${corrige}/" \
-        -e "s/__TITRE__/${titre}/" \
-        -e "s/__EXAMEN__/${examen}/" \
-        -e "s/__ANNEE__/${annee}/" $TEMPLATE_EXAMEN > $TMPOUT
+        -e "s/__TITRE__/$(sed_echap "${titre}")/" \
+        -e "s/__EXAMEN__/$(sed_echap "${examen}")/" \
+        -e "s/__ANNEE__/$(sed_echap "${annee}")/" "$TEMPLATE_EXAMEN" > "$TMPOUT"
 done
 # ------------------------------------------------------------------------------
 examenOut="${examen,,}"

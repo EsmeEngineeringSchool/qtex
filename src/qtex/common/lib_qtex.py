@@ -58,6 +58,14 @@ def default_values_before(entries, filename=None):
                              f"au moins une de {same_number[qtype]} est requise",
                              filename)
         m = count_key(present[0])
+        # matching exclu : des réponses en plus des sous-questions servent de
+        # distracteurs (voir matching_to_amc dans qtex2latex)
+        counts = {g: count_key(g) for g in present}
+        if qtype != "matching" and len(set(counts.values())) > 1:
+            detail = ", ".join(f"#{g} : {n}" for g, n in counts.items())
+            raise ParseError(1, "mismatched_count",
+                             f"nombre d'entrées différent pour {qtype} ({detail})",
+                             filename)
 
     match qtype:
         case "truefalse":

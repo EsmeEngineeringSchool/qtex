@@ -7,10 +7,12 @@ from qtex.common.lib_qtex    import readqtex, default_values_before, tab
 
 # return une chaine vide "" ou "0" en fonction du boléen lue au format qtex 0,1,true,false 
 def qtexbool(v):
-    if v in "01":
-        return "" if bool(int(v)) else "0"
-    if v in ["true","false"]:
-        return "" if v=="true" else "0"
+    valeur = v.strip().lower()
+    if valeur in ("1", "true"):
+        return ""
+    if valeur in ("0", "false"):
+        return "0"
+    raise ValueError(f"booléen qtex invalide : {v!r} (attendu 0, 1, true ou false)")
 #--------------------------------------------------------------------------------------------------
 # balise xml d'ouverture (openning) 
 # les arguments de *args modifie les options de la balise

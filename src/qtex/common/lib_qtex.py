@@ -27,7 +27,7 @@ def default_values_before(entries, filename=None):
     info = {}
     type_entries = [e for e in entries if e.key == "TYPE"]
     if not type_entries:
-        raise ParseError(0, "entrée #TYPE absente", filename)
+        raise ParseError(0, "missing_type", "entrée #TYPE absente", filename)
     info["TYPE"] = type_entries[0].value
     qtype = info["TYPE"]
 
@@ -62,7 +62,7 @@ def default_values_before(entries, filename=None):
     if qtype in types_with_requirements:
         present = [g for g in same_number[qtype] if has_key(g)]
         if not present:
-            raise ParseError(1,
+            raise ParseError(1, "missing_keys",
                              f"clés manquantes pour {qtype} : "
                              f"au moins une de {same_number[qtype]} est requise",
                              filename)
@@ -94,7 +94,7 @@ def default_values_before(entries, filename=None):
             if not has_key("CR_CASE_EXTRA"):           info["CR_CASE_EXTRA"] = [""] * m
             cr_answer = values("CR_ANSWER")
             if not cr_answer:
-                raise ParseError(1, "entrée #CR_ANSWER absente pour une question coderunner", filename)
+                raise ParseError(1, "missing_key", "entrée #CR_ANSWER absente pour une question coderunner", filename)
             info["answerboxlines"] = str(int((cr_answer[0].count("\n") + 1) * 1.2))
     # NB : dans l'ancien code, le second 'case "matching":' (défaut SUB_Q) était
     # du code mort, jamais atteint. Déplacé ici, il s'applique réellement :
@@ -165,7 +165,7 @@ def readqtex(path, file):
     if qtype == "description":
         return info
     if qtype not in infos:
-        raise ParseError(1, f"type de question inconnu : {qtype}", filename)
+        raise ParseError(1, "unknown_type", f"type de question inconnu : {qtype}", filename)
     _fill(info, entries, infos[qtype])
     check_values_after(info)
     return info

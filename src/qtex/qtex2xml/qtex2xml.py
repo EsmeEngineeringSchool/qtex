@@ -447,9 +447,14 @@ def parsing():
 def main() :
     path,filespath,outfile=parsing()
     xml_headerquiz(outfile=outfile)
-    with open(path+"category.qtex","r") as file:
-        info=readqtex(path,file)
-    xml_question(info,outfile,1)
+    # category.qtex est facultatif : sans lui, Moodle importe dans la catégorie choisie
+    category=path+"category.qtex"
+    if os.path.isfile(category):
+        with open(category,"r") as file:
+            info=readqtex(path,file)
+        xml_question(info,outfile,1)
+    else:
+        print(f"{category} absent : pas de catégorie dans le XML",file=sys.stderr)
     for file in filespath :
         if file.name.endswith("category.qtex"): continue 
         print(file.name,file=sys.stderr,end=' ')

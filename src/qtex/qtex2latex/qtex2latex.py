@@ -343,6 +343,9 @@ def coderunner_to_latex(info,outfile,numlines=18,corrige=True):
             language='[style=colorPython]\n'
         case "bash" :
             language='[style=colorBash]\n'
+        case _ :
+            # autre langage : listing sans coloration
+            language='\n'
     if corrige :
         code_displayed = info['CR_ANSWER']
     else:

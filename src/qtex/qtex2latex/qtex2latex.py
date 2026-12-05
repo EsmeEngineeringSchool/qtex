@@ -345,10 +345,10 @@ def coderunner_to_latex(info,outfile,numlines=18,corrige=True):
         code_displayed = info['CR_ANSWER']
     else:
         code_displayed = info['CR_PRELOAD']
-    outfile.write(macro('node')+"[anchor=north west, font=\\ttfamily\small,inner sep=0] at (0.1,"+f"{numline}cm"+"+0.5ex) {"+\
-                  begin("minipage",options=True)+'{\linewidth}\n'+\
-                  begin("lstlisting",options=True)+language+\
-                  code_displayed+\
+    outfile.write(macro('node')+r"[anchor=north west, font=\ttfamily\small,inner sep=0] at (0.1,"+f"{numline}cm"+"+0.5ex) {"+\
+                  begin("minipage",arguments=r"\linewidth")+"\n"+\
+                  begin("lstlisting")+language+\
+                  code_displayed+"\n"+\
                   end("lstlisting")+\
                   end("minipage")+"};\n")
     outfile.write(end("tikzpicture"))

@@ -20,6 +20,9 @@
 version="v0.1"
 author="fmv"
 now=$(date) 
+# couleurs des messages (utilisées par usage et les avertissements)
+RED='\033[0;31m'
+NC='\033[0m'
 # quelques fonctions
 credits()
 {
@@ -97,12 +100,12 @@ TEMPLATE_FILTRE_ENONCE=$BUILD/template_filtre_enonce.tex
 TEMPLATE_FILTRE_CORRIGE=$BUILD/template_filtre_corrige.tex
 
 if [ ! -d ${BUILD} ]     || \
-   [ ! -d ${TEMPLATES} ] 
+   [ ! -d "${TEMPLATE_ROOT}" ] 
 then
     printf "${RED}WARNING${NC}\n"
     printf "Vous devriez avoir quelques répertoires de travail : \n"
     printf "    - '$BUILD'     : entrée/sortie de la plupart des scripts (nettoyer au début)\n"
-    printf "    - '$TEMPLATES' : répertoire des principaux template LaTeX\n"
+    printf "    - '$TEMPLATE_ROOT' : répertoire des principaux template LaTeX\n"
     exit 1
 fi
 # -------------------------------------------------------------------

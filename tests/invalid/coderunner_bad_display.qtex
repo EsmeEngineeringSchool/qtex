@@ -1,0 +1,8 @@
+#TYPE coderunner
+#NAME affichage invalide
+#Q question
+#CR_ANSWER
+x=1
+#END CR_ANSWER
+#CR_CASE_CODE print(x)
+#CR_CASE_DISPLAY VISIBLE

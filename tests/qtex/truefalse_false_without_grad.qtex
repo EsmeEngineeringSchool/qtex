@@ -1,0 +1,4 @@
+#TYPE truefalse
+#NAME Truefalse « false » sans ANSW_GRAD
+#Q Faux ?
+#ANSW_TEXT false

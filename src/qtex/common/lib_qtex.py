@@ -48,6 +48,15 @@ def default_values_before(entries, filename=None):
 
     info["Q_IMG"] = ""
     info["EXTRA_Q_LONG"] = ""
+    # clés facultatives : vides si absentes du fichier (remplacées par _fill sinon)
+    info["GFBACK"] = ""
+    info["TAGS"] = ""
+    if qtype in ("multichoice", "multichoicewiris", "shortanswer", "matching"):
+        info["CFBACK"] = info["PFBACK"] = info["IFBACK"] = ""
+    if qtype == "coderunner":
+        info["CR_PRELOAD"] = ""
+    if qtype == "stack":
+        info["STACK_QVAR"] = info["STACK_SFBACK"] = ""
 
     m = 1
     if qtype in types_with_requirements:

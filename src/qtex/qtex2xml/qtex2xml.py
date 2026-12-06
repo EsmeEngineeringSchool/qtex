@@ -1,15 +1,18 @@
 #!/usr/bin/python3
 import sys
 import os
+from xml.sax.saxutils import escape
 from qtex.common.conversion  import png_to_base64
 from qtex.common.lib_qtex    import readqtex, default_values_before, tab
 
 # return une chaine vide "" ou "0" en fonction du boléen lue au format qtex 0,1,true,false 
 def qtexbool(v):
-    if v in "01":
-        return "" if bool(int(v)) else "0"
-    if v in ["true","false"]:
-        return "" if v=="true" else "0"
+    valeur = v.strip().lower()
+    if valeur in ("1", "true"):
+        return ""
+    if valeur in ("0", "false"):
+        return "0"
+    raise ValueError(f"booléen qtex invalide : {v!r} (attendu 0, 1, true ou false)")
 #--------------------------------------------------------------------------------------------------
 # balise xml d'ouverture (openning) 
 # les arguments de *args modifie les options de la balise
@@ -50,7 +53,9 @@ def textcdataxml(text=None):
 
 #--------------------------------------------------------------------------------------------------
 # <nombalise><text>valeur</text></nombalise>
+# valeur hors CDATA : &, < et > sont échappés pour que le XML reste valide
 def octextxml(nombalise,*args,text="",indent=0):
+    text = escape(text) if text else text
     return oxml(nombalise,*args)+\
            textxml(text)+\
            cxml(nombalise) if not indent else \
@@ -90,7 +95,7 @@ def octextcdataimagebase64xml(nombalise,*args,cdata="",path_img="",indent=0):
                png_to_base64(path_img)+cxml("file")+\
                tab(indent)+cxml(nombalise)
     else:
-        return octextcdataxml(nombalise,args,cdata,indent)
+        return octextcdataxml(nombalise,*args,cdata=cdata,indent=indent)
 #--------------------------------------------------------------------------------------------------
 # answer in xml (multichoice,numerical)
 def xml_answer(info,data,outfile,indent=0):
@@ -409,7 +414,7 @@ def xml_question(info,outfile,indent=0):
     if info["TYPE"] not in ["category","description"] : 
         outfile.write((indent+1)*'\t'+oxml("tags")+'\n')
         for tag in info["TAGS"].split():
-            outfile.write((indent+2)*'\t'+ocxml("tag",valeur=textxml(tag)))
+            outfile.write((indent+2)*'\t'+ocxml("tag",valeur=textxml(escape(tag))))
         outfile.write((indent+1)*'\t'+cxml("tags"))
     
     #END OF QUESTION
@@ -442,9 +447,14 @@ def parsing():
 def main() :
     path,filespath,outfile=parsing()
     xml_headerquiz(outfile=outfile)
-    with open(path+"category.qtex","r") as file:
-        info=readqtex(path,file)
-    xml_question(info,outfile,1)
+    # category.qtex est facultatif : sans lui, Moodle importe dans la catégorie choisie
+    category=path+"category.qtex"
+    if os.path.isfile(category):
+        with open(category,"r") as file:
+            info=readqtex(path,file)
+        xml_question(info,outfile,1)
+    else:
+        print(f"{category} absent : pas de catégorie dans le XML",file=sys.stderr)
     for file in filespath :
         if file.name.endswith("category.qtex"): continue 
         print(file.name,file=sys.stderr,end=' ')

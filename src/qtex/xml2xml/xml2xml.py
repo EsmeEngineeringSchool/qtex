@@ -31,6 +31,8 @@ tags_a_traduire_par_type={\
                           "shortanswer" : question_tags + general_feedback + partial_feedbacks,
                           "shortanswerwiris" : question_tags + general_feedback,
                           "numerical"   : question_tags + general_feedback,
+                          "truefalse"   : question_tags + general_feedback,
+                          "stack"       : question_tags + general_feedback,
                           "category"    : category_tags }
 ENGINES=["google_trans","google_cloud","libretranslate"]
 #--------------------------------------------------------------------------------------------------
@@ -97,7 +99,9 @@ def translate_xml(infile,outfile,source,target,engine,tags_config,parser):
         k+=1
         qtype = question.get("type")
         # tag par type 
-        for tag in tags_a_traduire[qtype] : 
+        # type absent du dictionnaire : balises communes à toutes les questions
+        tags = tags_a_traduire.get(qtype, question_tags + general_feedback + tags_config["translate"])
+        for tag in tags :
             for t in question.xpath(tag.lstrip('/')):
                 if tag not in tags_config["translate_once"] or string_translated_once[tag] is None :
                     if t.text:

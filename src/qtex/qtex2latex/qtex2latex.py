@@ -96,7 +96,9 @@ def ans_to_frame(answ_text,answ_grad,answ_img,path,index,corrige=True):
 def ans_to_amc(answ_text,answ_img,path):
     if not len(answ_img) :
         return f"{answ_text}"
-    print("TODO : gérer les images avec AMC")
+    # même rendu que ans_to_latex : "<fichier> <largeur> <hauteur>"
+    filepath_img = path + answ_img.split(" ")[0]
+    return f"\\includegraphics[width=0.5\\linewidth]{{{filepath_img}}}"
 # --------------------------------------------------------------------------
 def write_question_latex(info,outfile):
     if len(info["EXTRA_Q_LONG"]) :
@@ -348,10 +350,10 @@ def coderunner_to_latex(info,outfile,numlines=18,corrige=True):
         code_displayed = info['CR_ANSWER']
     else:
         code_displayed = info['CR_PRELOAD']
-    outfile.write(macro('node')+"[anchor=north west, font=\\ttfamily\small,inner sep=0] at (0.1,"+f"{numline}cm"+"+0.5ex) {"+\
-                  begin("minipage",options=True)+'{\linewidth}\n'+\
-                  begin("lstlisting",options=True)+language+\
-                  code_displayed+\
+    outfile.write(macro('node')+r"[anchor=north west, font=\ttfamily\small,inner sep=0] at (0.1,"+f"{numline}cm"+"+0.5ex) {"+\
+                  begin("minipage",arguments=r"\linewidth")+"\n"+\
+                  begin("lstlisting")+language+\
+                  code_displayed+"\n"+\
                   end("lstlisting")+\
                   end("minipage")+"};\n")
     outfile.write(end("tikzpicture"))
@@ -450,7 +452,8 @@ def parsing():
     if output.name !="<stdout>":
         output.seek(0,0)
         output.truncate()
-    path=os.path.dirname(args.input[0].name)+'/'
+    dirname=os.path.dirname(args.input[0].name)
+    path = './' if not dirname else dirname+'/'
     filespath=args.input
     return path,filespath,output,args.corrige,(args.shuffle,args.seed)
 #--------------------------------------------------------------------------------------------------
@@ -466,6 +469,11 @@ LATEX_ESC = {
     "~":  r"\textasciitilde{}",
 }
 LATEX_ESC_RE = re.compile("[" + re.escape("".join(LATEX_ESC)) + "]")
+# annule LATEX_ESC (chemins de fichiers déjà échappés, ex. src d'une balise <img>)
+def latex_unescape(t):
+    for c, esc in LATEX_ESC.items():
+        if c != "\\": t = t.replace(esc, c)
+    return t.replace(LATEX_ESC["\\"], "\\")
 def html_to_tex(info):
     filters=[]
     filters+=[lambda t : LATEX_ESC_RE.sub(lambda m: LATEX_ESC[m.group()], t)]
@@ -481,10 +489,13 @@ def html_to_tex(info):
     filters+=[lambda t : re.sub(r"&amp;", r"\\&", t)]
     filters+=[lambda t : re.sub(r"&gt;", r">", t)]
     filters+=[lambda t : re.sub(r"&lt;", r"<", t)]
-    filters+=[lambda t : re.sub(r"<img[^>]*\bsrc=\"([^\"]+)\"[^>]*>",r"\\begin{center}\n\\includegraphics[width=0.5\\linewidth]{\1}\\end{center}\n",t,flags=re.DOTALL)]
+    filters+=[lambda t : re.sub(r"<img[^>]*\bsrc=\"([^\"]+)\"[^>]*>",
+                                lambda m: "\\begin{center}\n\\includegraphics[width=0.5\\linewidth]{"+latex_unescape(m.group(1))+"}\\end{center}\n",
+                                t,flags=re.DOTALL)]
     filters+=[lambda t : re.sub(r"@@PLUGINFILE@@",rf"{info['PATH']}assets",t,flags=re.DOTALL)]
     for key in info :
-        if key in ["CR_PRELOAD","CR_ANSWER","ID","NAME"] : continue
+        # code, identifiants et chemins de fichiers : pas d'échappement LaTeX
+        if key in ["CR_PRELOAD","CR_ANSWER","ID","NAME","PATH","Q_IMG","ANSW_IMG"] : continue
         for f in filters:
             if info[key] is not None :
                 if isinstance(info[key],list):

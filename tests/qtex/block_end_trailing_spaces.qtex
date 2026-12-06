@@ -1,0 +1,9 @@
+#TYPE multichoice
+#NAME #END suivi d'espaces et de tabulations
+#Q_LONG
+Le #END ci-dessous est suivi d'espaces.
+#END Q_LONG    	
+#ANSW_GRAD 100
+#ANSW_GRAD 0
+#ANSW_TEXT a
+#ANSW_TEXT b

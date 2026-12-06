@@ -1,0 +1,5 @@
+#TYPE multichoice
+#NAME clé indentée
+  #Q question indentée
+#ANSW_GRAD 100
+#ANSW_TEXT a

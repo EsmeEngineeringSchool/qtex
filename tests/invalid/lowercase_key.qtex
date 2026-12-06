@@ -1,0 +1,5 @@
+#TYPE multichoice
+#NAME clé en minuscules
+#q question
+#ANSW_GRAD 100
+#ANSW_TEXT a

@@ -14,6 +14,32 @@ def qtexbool(v):
         return "0"
     raise ValueError(f"booléen qtex invalide : {v!r} (attendu 0, 1, true ou false)")
 #--------------------------------------------------------------------------------------------------
+# Barème négatif des multichoice (cases à cocher, <single>false</single>).
+# Moodle additionne les fractions des cases cochées : si les mauvaises réponses valent 0,
+# tout cocher donne 100 %. Chaque mauvaise réponse notée 0 reçoit donc la pénalité
+#
+#     M = - min( 100/nC , 100/nF )      nC : nombre de bonnes réponses, nF : de mauvaises
+#
+#   - 100/nC : une case fausse annule au plus une case juste ;
+#   - 100/nF : tout cocher donne au plus 0 quand il y a une seule bonne réponse.
+# Ex. 4 réponses : nC=1 -> -33.33, nC=2 -> -50, nC=3 -> -33.33 (2 bonnes + 1 fausse = 33 %).
+# Tout cocher ne donne jamais 100 %. Une question qui contient déjà une note négative est
+# laissée telle quelle (barème choisi par l'auteur). Désactivable avec --sans-penalite.
+PENALITE_MULTICHOICE = True
+def bareme_multichoice(grades):
+    try:
+        notes=[float(g) for g in grades]
+    except ValueError:
+        return grades
+    if any(n < 0 for n in notes):
+        return grades
+    nC=sum(1 for n in notes if n > 0)
+    nF=len(notes)-nC
+    if nC == 0 or nF == 0:
+        return grades
+    penalite=-min(100.0/nC,100.0/nF)
+    return [g if n > 0 else f"{penalite:.5f}" for g,n in zip(grades,notes)]
+#--------------------------------------------------------------------------------------------------
 # balise xml d'ouverture (openning) 
 # les arguments de *args modifie les options de la balise
 # <nombalise arg[0][0]=arg[0][1] arg[1][0]=arg[1][1] ... >
@@ -385,7 +411,10 @@ def xml_question(info,outfile,indent=0):
         if info["TYPE"] == "shortanswerwiris" : outfile.write(tab(indent+1)+ocxml("usecase",valeur="1"))
         # "sections" answer (il n'y a pas de sections balise xml answers ou les answer sont regroupés)
         # answer : grad, text, fback, img 
-        answ_ =[info["ANSW_GRAD" ],\
+        grades=info["ANSW_GRAD"]
+        if info["TYPE"] == "multichoice" and PENALITE_MULTICHOICE:
+            grades=bareme_multichoice(grades)
+        answ_ =[grades,\
                 info["ANSW_TEXT" ],\
                 info["ANSW_FBACK"],\
                 info["ANSW_IMG"]]
@@ -431,7 +460,11 @@ def parsing():
                         default=sys.stdin,help='input files (on single or a set)',required=True)
     parser.add_argument('-o','--output', nargs='?', type=argparse.FileType('a'),
                         default=sys.stdout, help='output file or stdout')
+    parser.add_argument('--sans-penalite', action='store_true',
+                        help="multichoice : garder 0 pour les mauvaises réponses (tout cocher donne alors 100 %%)")
     args = parser.parse_args()
+    global PENALITE_MULTICHOICE
+    PENALITE_MULTICHOICE = not args.sans_penalite
 
     output=args.output
     if output.name !="<stdout>":

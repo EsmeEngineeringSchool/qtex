@@ -18,11 +18,15 @@ shift $((OPTIND - 1))
 # compatibilité : fichier passé en argument positionnel (sans -i)
 [ -z "$QTEX" ] && QTEX=$1
 { [ -z "$QTEX" ] || [ ! -f "$QTEX" ]; } && usage
-QTEX_ROOT="/home/filipe/dev/qtex/"
+# Racine du dépôt : la variable d'environnement QTEX_ROOT si elle est définie,
+# sinon le dossier parent de bin/ où se trouve ce script (realpath suit les liens
+# symboliques, par exemple ~/bin/qtex2pdf -> <dépôt>/bin/qtex2pdf).
+QTEX_ROOT="${QTEX_ROOT:-$(dirname "$(dirname "$(realpath "$0")")")}"
 QTEX_SRC="$QTEX_ROOT/src"
 QTEX_TESTS="$QTEX_ROOT/tests"
 TEMPLATE="$QTEX_SRC/qtex/qtex2latex/templates/template_qcm_simple.tex"
-BUILD="$QTEX_TESTS/build"
+# dossier de compilation : QTEX_BUILD si définie, sinon tests/build du dépôt
+BUILD="${QTEX_BUILD:-$QTEX_TESTS/build}"
 TEX_OUTPUT=${BUILD}/tmp_simple.tex
 PDF_OUTPUT=${BUILD}/tmp_simple.pdf
 LOG_OUTPUT=${BUILD}/pdflatex.log

@@ -144,6 +144,25 @@ def check_values_after(info):
             return
 
 # --------------------------------------------------------------------
+# Avertit (sans bloquer) des clés qui seront ignorées : clé inconnue du
+# format (faute de frappe, ex. #ANSWER_TEXT) ou clé connue mais inutilisée
+# par ce type de question (ex. #SUB_Q dans un multichoice).
+def warn_ignored_keys(entries, qtype, filename):
+    if qtype != "category" and qtype not in infos:
+        return                      # type inconnu : l'erreur est levée plus loin
+    specs = infos["global"] if qtype == "category" else \
+            infos["global"] + infos["question"] + infos.get(qtype, [])
+    used = {v for spec in specs for v in _variants(spec)[1]}
+    for e in entries:
+        if e.key not in entrees:
+            msg = f"clé #{e.key} inconnue, ignorée"
+        elif e.key not in used:
+            msg = f"clé #{e.key} inutilisée par le type {qtype}, ignorée"
+        else:
+            continue
+        print(f"{filename}:{e.line_start}: avertissement : {msg}", file=sys.stderr)
+
+# --------------------------------------------------------------------
 # Lecture d'un fichier au format qtex : retourne le dictionnaire info.
 def readqtex(path, file):
     data = file.read()
@@ -158,6 +177,7 @@ def readqtex(path, file):
     info["PATH"] = path
     info["ID"] = Path(filename).stem
     qtype = info["TYPE"]
+    warn_ignored_keys(entries, qtype, filename)
     if qtype == "category":
         _fill(info, entries, infos["global"])
         return info

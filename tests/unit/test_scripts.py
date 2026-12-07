@@ -4,6 +4,7 @@ pdflatex et mupdf sont remplacés par de faux programmes : on vérifie le .tex
 produit et les appels, pas la compilation LaTeX elle-même.
 """
 import os
+import time
 import subprocess
 
 import pytest
@@ -101,3 +102,16 @@ def test_qtex2beamer(env, tmp_path, corrige):
     assert tex.rstrip().endswith(r"\end{document}")
     assert tex.count(r"\begin{frame}") == (2 if corrige else 1)
     assert any(a.startswith("pdflatex") for a in appels(env))
+
+
+@pytest.mark.parametrize("option_n", [False, True])
+def test_qtex2beamer_option_n(env, tmp_path, option_n):
+    # -n : compile sans ouvrir mupdf ; sans -n, mupdf est lancé
+    args = ["qtex2beamer", "-i", str(REPO / "tests" / "qtex2beamer" / "question.qtex")]
+    if option_n:
+        args.insert(1, "-n")
+    r = lancer(env, *args, cwd=tmp_path)
+    assert r.returncode == 0, r.stdout + r.stderr
+    assert any(a.startswith("pdflatex") for a in appels(env))
+    time.sleep(0.5)   # mupdf est lancé en arrière-plan
+    assert any(a.startswith("mupdf") for a in appels(env)) == (not option_n)

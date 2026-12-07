@@ -29,8 +29,6 @@ INVALID_DIR = ROOT / "tests" / "invalid"
 
 # fichier (relatif à la racine) -> raison
 KNOWN_FAILURES = {
-    "tests/qtex/multichoicewiris.qtex":
-        "format_qtex : multichoicewirisinfo est vide, ANSW_GRAD/ANSW_TEXT jamais lus (KeyError)",
 }
 
 ENV = dict(os.environ, PYTHONPATH=str(ROOT / "src"))

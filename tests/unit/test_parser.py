@@ -29,6 +29,7 @@ CODE_ATTENDU = {
     "stray_line.qtex": "stray_line",
     "unclosed_block.qtex": "unclosed_block",
     "unknown_type.qtex": "unknown_type",
+    "unknown_language.qtex": "unknown_language",   # ajouté par #24
 }
 # bugs connus : le fichier est refusé, mais pas avec une ParseError
 BUGS_CONNUS = {

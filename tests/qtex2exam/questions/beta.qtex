@@ -1,0 +1,7 @@
+#TYPE multichoice
+#NAME Question beta
+#Q Quelle commande change de répertoire ? (beta)
+#ANSW_GRAD 100
+#ANSW_GRAD 0
+#ANSW_TEXT cd
+#ANSW_TEXT ls

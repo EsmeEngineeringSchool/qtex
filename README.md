@@ -21,10 +21,27 @@ D'autres scripts utiles:
                  brut avec `--texte`. Ex. : `qtex2wooclap -i *.qtex -o seance03.csv`
 - `tex_2qtex` : script de conversion du vieux format `tex_`[^2] vers qtex
 
+### Emplacement du dépôt dans les scripts shell
+
+`qtex2pdf`, `qtex2beamer` et `qtex2exam` trouvent seuls le dépôt : c'est le dossier parent
+de `bin/` où se trouve le script, même appelé via un lien symbolique (`~/bin/qtex2pdf`).
+Deux variables d'environnement permettent de changer ce comportement :
+
+- `QTEX_ROOT`  : racine du dépôt (templates LaTeX dans `src/qtex/qtex2latex/templates/`) ;
+- `QTEX_BUILD` : dossier de compilation LaTeX (défaut : `tests/build` du dépôt).
+
 ### Visualisation rapide d’un XML Moodle
 
 Ouvrir `tools/moodle_xml_viewer.html` dans un navigateur  
 et charger un fichier depuis `tests/exemples/xml/`.
+
+### Tests
+
+    python3 -m pytest tests/unit
+
+- `tests/unit/test_parser.py` : tokenizer, lecture des exemples et refus des fichiers de `tests/invalid/`.
+- `tests/unit/test_scripts.py` : `qtex2exam` (banque `tests/qtex2exam/`) et `qtex2beamer` (`tests/qtex2beamer/`),
+  avec de faux `pdflatex` et `mupdf` : LaTeX n'est pas nécessaire.
 
 ## TODO
 Un script de filtre du type `html2tex` est manquant et pourrait aller dans `qtex/common/`

@@ -20,6 +20,9 @@
 version="v0.1"
 author="fmv"
 now=$(date) 
+# couleurs des messages (utilisées par usage et les avertissements)
+RED='\033[0;31m'
+NC='\033[0m'
 # quelques fonctions
 credits()
 {
@@ -81,24 +84,28 @@ parameters()
 # -------------------------------------------------------------------
 #  working directories
 # -------------------------------------------------------------------
-QTEX_ROOT="/home/filipe/dev/qtex"
+# Racine du dépôt : la variable d'environnement QTEX_ROOT si elle est définie,
+# sinon le dossier parent de bin/ où se trouve ce script (realpath suit les liens
+# symboliques, par exemple ~/bin/qtex2exam -> <dépôt>/bin/qtex2exam).
+QTEX_ROOT="${QTEX_ROOT:-$(dirname "$(dirname "$(realpath "$0")")")}"
 QTEX_SRC="$QTEX_ROOT/src"
 QTEX_TESTS="$QTEX_ROOT/tests"
 QTEX_QTEX2LATEX_ROOT="$QTEX_SRC/qtex/qtex2latex/"
 TEMPLATE_ROOT="$QTEX_QTEX2LATEX_ROOT/templates/"
-BUILD="$QTEX_TESTS/build"
+# dossier de compilation : QTEX_BUILD si définie, sinon tests/build du dépôt
+BUILD="${QTEX_BUILD:-$QTEX_TESTS/build}"
 
 TEMPLATE_EXAMEN=$TEMPLATE_ROOT/template_examen.tex
 TEMPLATE_FILTRE_ENONCE=$BUILD/template_filtre_enonce.tex
 TEMPLATE_FILTRE_CORRIGE=$BUILD/template_filtre_corrige.tex
 
 if [ ! -d ${BUILD} ]     || \
-   [ ! -d ${TEMPLATES} ] 
+   [ ! -d "${TEMPLATE_ROOT}" ] 
 then
     printf "${RED}WARNING${NC}\n"
     printf "Vous devriez avoir quelques répertoires de travail : \n"
     printf "    - '$BUILD'     : entrée/sortie de la plupart des scripts (nettoyer au début)\n"
-    printf "    - '$TEMPLATES' : répertoire des principaux template LaTeX\n"
+    printf "    - '$TEMPLATE_ROOT' : répertoire des principaux template LaTeX\n"
     exit 1
 fi
 # -------------------------------------------------------------------
@@ -264,9 +271,12 @@ do
         done
         echo
     done 
-    mupdf -r 216 ${!PDF_OUTPUT} #2> /dev/null & 
-    mv ${!PDF_OUTPUT} $QTEX_TESTS/$(basename ${!PDF_OUTPUT})
-    printf "génération du document : $QTEX_TESTS/$(basename ${!PDF_OUTPUT})\n"
+    # déplacer d'abord, puis ouvrir en arrière-plan : le script n'attend pas
+    # la fermeture de mupdf pour passer au document suivant
+    PDF_FINAL="$QTEX_TESTS/$(basename "${!PDF_OUTPUT}")"
+    mv "${!PDF_OUTPUT}" "$PDF_FINAL"
+    printf "génération du document : %s\n" "$PDF_FINAL"
+    mupdf -r 216 "$PDF_FINAL" 2> /dev/null &
     echo
     echo "------------------------------------------------------------------------------"
 done

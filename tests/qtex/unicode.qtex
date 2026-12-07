@@ -1,0 +1,7 @@
+#TYPE multichoice
+#NAME Unicode : accents, ligatures, grec, emoji
+#Q Œuvre, æther, « guillemets », naïveté, α β γ, →, ≤, 日本語, 🙂
+#ANSW_GRAD 100
+#ANSW_GRAD 0
+#ANSW_TEXT Ça marche
+#ANSW_TEXT ß ø Å

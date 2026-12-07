@@ -27,7 +27,7 @@ def default_values_before(entries, filename=None):
     info = {}
     type_entries = [e for e in entries if e.key == "TYPE"]
     if not type_entries:
-        raise ParseError(0, "entrée #TYPE absente", filename)
+        raise ParseError(0, "missing_type", "entrée #TYPE absente", filename)
     info["TYPE"] = type_entries[0].value
     qtype = info["TYPE"]
 
@@ -62,17 +62,27 @@ def default_values_before(entries, filename=None):
     if qtype in types_with_requirements:
         present = [g for g in same_number[qtype] if has_key(g)]
         if not present:
-            raise ParseError(1,
+            raise ParseError(1, "missing_keys",
                              f"clés manquantes pour {qtype} : "
                              f"au moins une de {same_number[qtype]} est requise",
                              filename)
         m = count_key(present[0])
+        # matching compris : autant de réponses (#ANSW_TEXT) que de sous-questions (#SUB_Q)
+        counts = {g: count_key(g) for g in present}
+        if len(set(counts.values())) > 1:
+            detail = ", ".join(f"#{g} : {n}" for g, n in counts.items())
+            raise ParseError(1, "mismatched_count",
+                             f"nombre d'entrées différent pour {qtype} ({detail})",
+                             filename)
 
     match qtype:
         case "truefalse":
             if not has_key("ANSW_FBACK"): info["ANSW_FBACK"] = [None] * 2
             if not has_key("ANSW_TEXT"):  info["ANSW_TEXT"]  = [""] * 2
-            if not has_key("ANSW_GRAD"): info["ANSW_GRAD"]  = ["0"] * 2
+            # une seule réponse donnée sans note : check_values_after la note 100 et
+            # ajoute l'opposée à 0 ; il faut donc laisser ANSW_GRAD vide ici
+            if not has_key("ANSW_GRAD"):
+                info["ANSW_GRAD"] = [] if count_key("ANSW_TEXT") == 1 else ["0"] * 2
             if not has_key("ANSW_IMG"):  info["ANSW_IMG"]   = [""] * 2
         case "multichoice" | "numerical" | "multichoicewiris" | "shortanswerwiris" | "matching" | "shortanswer":
             if not has_key("ANSW_FBACK"): info["ANSW_FBACK"] = [None] * m
@@ -94,7 +104,7 @@ def default_values_before(entries, filename=None):
             if not has_key("CR_CASE_EXTRA"):           info["CR_CASE_EXTRA"] = [""] * m
             cr_answer = values("CR_ANSWER")
             if not cr_answer:
-                raise ParseError(1, "entrée #CR_ANSWER absente pour une question coderunner", filename)
+                raise ParseError(1, "missing_key", "entrée #CR_ANSWER absente pour une question coderunner", filename)
             info["answerboxlines"] = str(int((cr_answer[0].count("\n") + 1) * 1.2))
     # NB : dans l'ancien code, le second 'case "matching":' (défaut SUB_Q) était
     # du code mort, jamais atteint. Déplacé ici, il s'applique réellement :
@@ -144,6 +154,25 @@ def check_values_after(info):
             return
 
 # --------------------------------------------------------------------
+# Avertit (sans bloquer) des clés qui seront ignorées : clé inconnue du
+# format (faute de frappe, ex. #ANSWER_TEXT) ou clé connue mais inutilisée
+# par ce type de question (ex. #SUB_Q dans un multichoice).
+def warn_ignored_keys(entries, qtype, filename):
+    if qtype != "category" and qtype not in infos:
+        return                      # type inconnu : l'erreur est levée plus loin
+    specs = infos["global"] if qtype == "category" else \
+            infos["global"] + infos["question"] + infos.get(qtype, [])
+    used = {v for spec in specs for v in _variants(spec)[1]}
+    for e in entries:
+        if e.key not in entrees:
+            msg = f"clé #{e.key} inconnue, ignorée"
+        elif e.key not in used:
+            msg = f"clé #{e.key} inutilisée par le type {qtype}, ignorée"
+        else:
+            continue
+        print(f"{filename}:{e.line_start}: avertissement : {msg}", file=sys.stderr)
+
+# --------------------------------------------------------------------
 # Lecture d'un fichier au format qtex : retourne le dictionnaire info.
 def readqtex(path, file):
     data = file.read()
@@ -158,6 +187,7 @@ def readqtex(path, file):
     info["PATH"] = path
     info["ID"] = Path(filename).stem
     qtype = info["TYPE"]
+    warn_ignored_keys(entries, qtype, filename)
     if qtype == "category":
         _fill(info, entries, infos["global"])
         return info
@@ -165,7 +195,7 @@ def readqtex(path, file):
     if qtype == "description":
         return info
     if qtype not in infos:
-        raise ParseError(1, f"type de question inconnu : {qtype}", filename)
+        raise ParseError(1, "unknown_type", f"type de question inconnu : {qtype}", filename)
     _fill(info, entries, infos[qtype])
     check_values_after(info)
     return info

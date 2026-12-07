@@ -1,37 +1,30 @@
 #!/usr/bin/env python3
 import argparse
-import html
 import os
 import sys
 
 from qtex.common.format_qtex import entrees
 from qtex.common.qtex_parser import tokenize, ParseError
-
-
-def translate_text(target: str, text: str) -> str:
-    """Traduit text vers la langue cible (code ISO 639-1) via Google Cloud Translate v2."""
-    from google.cloud import translate_v2 as translate
-
-    client = translate.Client()
-    if isinstance(text, bytes):
-        text = text.decode("utf-8")
-    result = client.translate(text, target_language=target)
-    return html.unescape(result["translatedText"])
+# même moteur que xml2xml -e google_trans (Google Translate gratuit, sans clé)
+from qtex.xml2xml.xml2xml import translate_text_google_trans
 
 
 def parsing():
-    parser = argparse.ArgumentParser()
+    parser = argparse.ArgumentParser(
+        description="Traduit les entrées traduisibles d'un fichier qtex (Google Translate gratuit)")
     parser.add_argument('-i', '--input', type=argparse.FileType('r'),
                         default=sys.stdin, help='input file (single file)', required=True)
     parser.add_argument('-o', '--output', nargs='?', type=argparse.FileType('w'),
                         default=sys.stdout, help='output file or stdout')
+    parser.add_argument('-s', '--source', default='fr', help='langue source (défaut : fr)')
+    parser.add_argument('-t', '--target', default='en', help='langue cible (défaut : en)')
     args = parser.parse_args()
     path = os.path.dirname(args.input.name) + '/'
-    return path, args.input, args.output
+    return path, args.input, args.output, args.source, args.target
 
 
 if __name__ == "__main__":
-    _path, file, output = parsing()
+    _path, file, output, source, target = parsing()
     try:
         entries, _errors = tokenize(file.read(), strict=True)
     except ParseError as err:
@@ -40,10 +33,10 @@ if __name__ == "__main__":
 
     for e in entries:                      # ordre du fichier conservé
         if entrees[e.key]["translation"] and e.value:
-            text = translate_text("en", e.value)
+            text = translate_text_google_trans(source, target, e.value)
         else:
             text = e.value
-        if e.kind == "long":
+        if e.long:
             print(f"#{e.key}", file=output)
             print(text, file=output)
             print(f"#END {e.key}", file=output)

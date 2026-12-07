@@ -1,0 +1,3 @@
+#TYPE stack
+#NAME Stack sans STACK_QVAR ni STACK_SFBACK
+#Q Question stack minimale [[input:ans1]] [[validation:ans1]]

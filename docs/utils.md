@@ -2,7 +2,8 @@
 
 ## `transqtex`
 
-Permet de traduire une question qtex du français à l'anglais en utilisant l'API Google Cloud
+Permet de traduire une question qtex (par défaut du français vers l'anglais, options `-s` et `-t`)
+avec Google Translate gratuit (module `googletrans`, sans clé d'API)
 
 Exemple :
 

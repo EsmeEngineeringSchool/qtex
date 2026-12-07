@@ -1,0 +1,4 @@
+#TYPE coderunner
+#NAME coderunner sans CR_ANSWER
+#Q question
+#CR_CASE_CODE print(1)

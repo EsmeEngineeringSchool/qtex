@@ -1,0 +1,6 @@
+#TYPE multichoice
+#NAME Une clé inconnue est actuellement ignorée sans erreur
+#Q Question
+#ANSWER_TEXT faute de frappe dans le nom de la clé
+#ANSW_GRAD 100
+#ANSW_TEXT a

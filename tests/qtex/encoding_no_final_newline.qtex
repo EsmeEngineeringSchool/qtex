@@ -1,0 +1,5 @@
+#TYPE multichoice
+#NAME Sans saut de ligne final
+#Q Question
+#ANSW_GRAD 100
+#ANSW_TEXT seule réponse

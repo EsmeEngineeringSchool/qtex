@@ -1,0 +1,14 @@
+#TYPE multichoice
+#NAME Caractères spéciaux LaTeX et XML : % $ _ & ^ ~ { } \ # < > " '
+#Q_LONG
+Texte avec 50 % de remise, un prix de 3 $, une_variable, A & B, x^2, ~/dossier,
+{accolades}, \backslash, #dièse, a < b > c, "guillemets" et 'apostrophes'.
+Formule en ligne \(x^2+y_1\) et en bloc $$\sum_{i=1}^n i$$.
+#END Q_LONG
+#ANSW_GRAD 100
+#ANSW_GRAD 0
+#ANSW_GRAD 0
+#ANSW_TEXT <tt>echo "$HOME" | grep -c '~'</tt>
+#ANSW_TEXT 100 % & {rien}
+#ANSW_TEXT <strong>gras</strong> et <em>italique</em>
+#TAGS spéciaux latex xml

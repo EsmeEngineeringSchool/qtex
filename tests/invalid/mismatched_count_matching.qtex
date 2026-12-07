@@ -1,0 +1,8 @@
+#TYPE matching
+#NAME mismatched_count_matching
+#Q Trois sous-questions pour deux réponses : erreur mismatched_count attendue.
+#SUB_Q un
+#ANSW_TEXT 1
+#SUB_Q deux
+#ANSW_TEXT 2
+#SUB_Q trois

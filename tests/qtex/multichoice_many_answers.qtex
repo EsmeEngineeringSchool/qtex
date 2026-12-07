@@ -1,0 +1,27 @@
+#TYPE multichoice
+#NAME Multichoice avec 12 réponses
+#Q Laquelle ?
+#ANSW_GRAD 100
+#ANSW_GRAD 0
+#ANSW_GRAD 0
+#ANSW_GRAD 0
+#ANSW_GRAD 0
+#ANSW_GRAD 0
+#ANSW_GRAD 0
+#ANSW_GRAD 0
+#ANSW_GRAD 0
+#ANSW_GRAD 0
+#ANSW_GRAD 0
+#ANSW_GRAD 0
+#ANSW_TEXT proposition 1
+#ANSW_TEXT proposition 2
+#ANSW_TEXT proposition 3
+#ANSW_TEXT proposition 4
+#ANSW_TEXT proposition 5
+#ANSW_TEXT proposition 6
+#ANSW_TEXT proposition 7
+#ANSW_TEXT proposition 8
+#ANSW_TEXT proposition 9
+#ANSW_TEXT proposition 10
+#ANSW_TEXT proposition 11
+#ANSW_TEXT proposition 12

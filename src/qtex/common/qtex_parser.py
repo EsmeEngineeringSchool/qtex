@@ -32,7 +32,8 @@ class ParseError(ValueError):
     def __init__(self, line: int, code: str, message: str,filename: str | None = None):
         super().__init__(f"ligne {line}: {message}")
         self.line = line
-        self.code = code      # unclosed_block, orphan_end, mismatched_end, stray_line
+        self.code = code      # unclosed_block, orphan_end, mismatched_end, stray_line,
+                              # missing_type, missing_keys, missing_key, unknown_type
         self.message = message
         self.filename = filename
     def __str__(self):

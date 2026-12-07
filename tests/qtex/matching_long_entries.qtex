@@ -1,0 +1,20 @@
+#TYPE matching
+#NAME Matching avec SUB_Q_LONG, ANSW_TEXT_LONG et mélange court/long
+#Q Associer.
+#SUB_Q_LONG
+Sous-question
+sur deux lignes
+#END SUB_Q_LONG
+#SUB_Q sous-question courte
+#SUB_Q_LONG
+<tt>code</tt>
+#END SUB_Q_LONG
+#ANSW_TEXT réponse courte
+#ANSW_TEXT_LONG
+réponse
+longue
+#END ANSW_TEXT_LONG
+#ANSW_TEXT <tt>sortie</tt>
+#CFBACK c
+#PFBACK p
+#IFBACK i

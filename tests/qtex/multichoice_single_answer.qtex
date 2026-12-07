@@ -1,0 +1,5 @@
+#TYPE multichoice
+#NAME Multichoice avec une seule réponse
+#Q Une seule proposition
+#ANSW_GRAD 100
+#ANSW_TEXT unique

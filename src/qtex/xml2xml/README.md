@@ -5,15 +5,10 @@ en ciblant des balises spécifiques selon le type de question.
 
 Il s'appuie sur le module [`lxml`](https://lxml.de/) pour la manipulation des fichiers XML et offre deux moteurs de traduction :
 
-- **[LibreTranslate](https://libretranslate.com/)** (par défaut, via un serveur local ou distant)
-- **[Google Cloud Translate](https://cloud.google.com/translate/docs)** (optionnel, via le SDK officiel)
+- **Google Translate gratuit** (par défaut, `-e google_trans`, module [`googletrans`](https://pypi.org/project/googletrans/), sans clé d'API)
+- **[LibreTranslate](https://libretranslate.com/)** (`-e libretranslate`, serveur attendu sur `http://localhost:5000/translate`)
 
 Ce dépôt inclut également un utilitaire complémentaire [`merge_xml`](#merge_xml) permettant de **fusionner plusieurs fichiers XML** traduits ou non.
-
----
-> ATTENTION: L'utilisation de l'API Google Cloud nécessite une configuration valide du SDK (clé d'API et variable d'environnement `GOOGLE_APPLICATION_CREDENTIALS`).  
-> **LibreTranslate** doit être lancé et attendu sur `http://localhost:5000/translate`.
-> Si aucun moteur n'est spécifié, `xml2xml` utilisera **Google Cloud Translate** par défaut.
 
 ---
 
@@ -21,100 +16,39 @@ Ce dépôt inclut également un utilitaire complémentaire [`merge_xml`](#merge_
 
 ### help :
 ```bash
-xml2xml.py -h
-usage: xml2xml.py [-h] -i INPUT [INPUT ...] [-o [OUTPATH]] [-g] [-l] [-t [TARGET]]
+xml2xml -h
+usage: xml2xml [-h] [-o OUTPUT] [-t TARGET] [-s SOURCE] [-e {google_trans,libretranslate}] [-c CONFIG] input
 
-options:
-  -h, --help                                       show this help message and exit
-  -i INPUT [INPUT ...], --input INPUT [INPUT ...]  input files (on single or a set)
-  -o [OUTPATH], --outpath [OUTPATH]                output path
-  -g, --google_cloud                               utiliser l'api translate de google-cloud
-  -l, --libretranslate                             utiliser l'api de libretranslate
-  -t [TARGET], --target [TARGET]                   langue cible de la traduction
+  input                    fichier XML Moodle à traduire
+  -o, --output OUTPUT      fichier de sortie (défaut : <input>_<target>.xml)
+  -t, --target TARGET      langue cible de la traduction : en, pt, es (défaut : en)
+  -s, --source SOURCE      langue source de la traduction (défaut : fr)
+  -e, --engine ENGINE      moteur de traduction (défaut : google_trans)
+  -c, --config CONFIG      fichier de configuration des tags
 ```
 
-### Traduire un ou plusieurs fichiers XML
+### Traduire un fichier XML
 
 ```bash
-xml2xml.py -i examples/*.xml
+xml2xml exemples/xml/multichoice.xml
 ```
 
-Par défaut :
-- la **langue cible** est `en` (anglais),
-- le **moteur de traduction** est `libretranslate`,
-- les fichiers traduits sont enregistrés dans le répertoire courant.
+produit `exemples/xml/multichoice_en.xml` (français vers anglais, Google Translate gratuit).
 
-Exemple de sortie :
+### Définir la langue cible et le moteur
 
-```
-examples/coderunner.xml    -> ./coderunner_en.xml
-examples/matching.xml      -> ./matching_en.xml
-examples/multichoice.xml   -> ./multichoice_en.xml
-examples/numerical.xml     -> ./numerical_en.xml
-examples/shortanswer.xml   -> ./shortanswer_en.xml
+```bash
+xml2xml exemples/xml/multichoice.xml -t pt -e libretranslate -o multichoice_pt.xml
 ```
 
 ---
-
-### Définir la langue cible
-
-```bash
-xml2xml.py -i examples/*.xml -t pt
-```
-
-Traduit les fichiers XML vers le **portugais**.
-
----
-
-### Spécifier le moteur de traduction
-
-#### Utiliser LibreTranslate 
-
-```bash
-xml2xml.py -i examples/*.xml -l
-```
-ou
-```bash
-xml2xml.py -i examples/*.xml --libretranslate
-```
-
-LibreTranslate doit être accessible localement sur :
-
-```
-http://localhost:5000/translate
-```
-
-#### Utiliser Google Cloud Translate (par défaut)
-
-```bash
-xml2xml.py -i examples/*.xml -g
-```
-ou
-```bash
-xml2xml.py -i examples/*.xml --google_cloud
-```
-
-
-Cette option nécessite que l'environnement Google Cloud soit configuré correctement.
-
----
-### Définir un répertoire de sortie
-
-```bash
-xml2xml.py -i examples/*.xml -o translations/
-```
-
-Tous les fichiers traduits seront créés dans le dossier `translations/`.
-
----
-
 ### Fichier de configuration
 
 Vous pouvez enrichir la liste des **balises à traduire** ou à ne traduire qu'une seule fois
 en fournissant un fichier via `--config` ou `-c`:
 
 ```bash
-xml2xml.py -i examples/*.xml -c tags.conf
+xml2xml exemples/xml/multichoice.xml -c tags.conf
 ```
 
 Le fichier comporte des sections et pour chaque ligne définit après la section
@@ -172,6 +106,6 @@ Chaque fichier est intégré à l'intérieur d'une balise `<quiz>...</quiz>` com
 
 ## Améliorations possibles
 
-- Support d'autres moteurs de traduction (DeepL, OpenAI, etc.)  
+- Support d'autres moteurs de traduction (Claude, DeepL, etc.)  
 - Détection automatique de la langue source  
 - Meilleure gestion des CDATA et des balises complexes  

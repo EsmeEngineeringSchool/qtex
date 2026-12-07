@@ -23,6 +23,9 @@ def _variants(spec):
 
 # --------------------------------------------------------------------
 # Valeurs par défaut ; entries = sortie de tokenize(), pas le texte brut.
+# Langages acceptés pour #CR_TYPE.
+CR_LANGUAGES = ("python3", "bash")
+
 def default_values_before(entries, filename=None):
     info = {}
     type_entries = [e for e in entries if e.key == "TYPE"]
@@ -197,5 +200,11 @@ def readqtex(path, file):
     if qtype not in infos:
         raise ParseError(1, "unknown_type", f"type de question inconnu : {qtype}", filename)
     _fill(info, entries, infos[qtype])
+    if qtype == "coderunner" and info["CR_TYPE"] not in CR_LANGUAGES:
+        line = next((e.line_start for e in entries if e.key == "CR_TYPE"), 1)
+        raise ParseError(line, "unknown_language",
+                         f"langage coderunner non supporté : {info['CR_TYPE']} "
+                         f"(attendu : {', '.join(CR_LANGUAGES)})",
+                         filename)
     check_values_after(info)
     return info

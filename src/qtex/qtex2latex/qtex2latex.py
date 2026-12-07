@@ -281,7 +281,7 @@ def numerical_to_amc(info,outfile,**kwargs):
 # --------------------------------------------------------------------------
 def matching_to_latex(info,outfile,corrige=True,shuffle=[0,1,2,3]):
     write_question_latex(info,outfile)
-    outfile.write(macro('indent')+macro('resizebox','\linewidth')+'{!}{%'+newline())
+    outfile.write(macro('indent')+macro('resizebox',r'\linewidth')+'{!}{%'+newline())
     outfile.write(begin("tikzpicture"))
     maxwidth_sub_q, maxwidth_answ_text = (max(map(len,info['SUB_Q']))+8)*1.51323 , (max(map(len,info['ANSW_TEXT']))+8)*1.51323
     indices=[k for k in range(len(info['SUB_Q']))]
@@ -306,7 +306,7 @@ def matching_to_frame(info,outfile,**kwargs):
     else:
         out+=[begin("blockQues")]
     out+=[macro("emph",info["Q"])]
-    out+=[macro('indent')+macro('resizebox','\linewidth')+'{!}{%'+newline()]
+    out+=[macro('indent')+macro('resizebox',r'\linewidth')+'{!}{%'+newline()]
     out+=[begin("tikzpicture")]
     maxwidth_sub_q, maxwidth_answ_text = (max(map(len,info['SUB_Q']))+8)*1.51323 , (max(map(len,info['ANSW_TEXT']))+8)*1.51323
     indices=[k for k in range(len(info['SUB_Q']))]
@@ -336,13 +336,16 @@ def coderunner_to_latex(info,outfile,numlines=18,corrige=True):
     numline=numlines*0.5
     range_for=','.join([f"{numlines*0.5-k*0.5}" for k in range(1,3)])+',...,0.0} {\n'
     outfile.write(macro('foreach')+' '+macro('y')+'[count='+macro('n')+'] in {'+f"{range_for}")
-    outfile.write(macro('node')+"[anchor=east, font=\\ttfamily\small,align=right] at (-0.1,"+macro('y')+') {'+macro('n')+"};\n")
+    outfile.write(macro('node')+r"[anchor=east, font=\ttfamily\small,align=right] at (-0.1,"+macro('y')+') {'+macro('n')+"};\n")
     outfile.write("}\n")
     match info["CR_TYPE"]:
         case "python3" :
             language='[style=colorPython]\n'
         case "bash" :
             language='[style=colorBash]\n'
+        case _ :
+            # impossible : lib_qtex refuse tout autre #CR_TYPE
+            raise ValueError(f"langage coderunner non supporté : {info['CR_TYPE']}")
     if corrige :
         code_displayed = info['CR_ANSWER']
     else:

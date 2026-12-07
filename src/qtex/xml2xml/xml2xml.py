@@ -34,13 +34,11 @@ tags_a_traduire_par_type={\
                           "truefalse"   : question_tags + general_feedback,
                           "stack"       : question_tags + general_feedback,
                           "category"    : category_tags }
-ENGINES=["google_trans","google_cloud","libretranslate"]
+ENGINES=["google_trans","libretranslate"]
 #--------------------------------------------------------------------------------------------------
 # choisir parmi les 'engines' disponible pour la traduction
 def translate_text(source,target,text,engine):
     match engine :
-        case "google_cloud" :
-            return translate_text_google_cloud(source,target,text)
         case "libretranslate" : 
             return translate_text_libretranslate(source,target,text)
         case "google_trans" :
@@ -67,19 +65,6 @@ def translate_text_libretranslate(source,target,text,url="http://localhost:5000/
     response = requests.post(url, data=data)
     response.raise_for_status()
     return response.json()["translatedText"]
-#--------------------------------------------------------------------------------------------------
-def translate_text_google_cloud(source: str, target: str, text: str) -> str:
-    """Translates text into the target language.
-    Source and target must be ISO 639-1 language codes.
-    See https://g.co/cloud/translate/v2/translate-reference#supported_languages
-    """
-    from google.cloud import translate_v2 as translate
-    translate_client = translate.Client()
-    if isinstance(text, bytes):
-        text = text.decode("utf-8")
-    result = translate_client.translate(text, source_language=source,
-                                        target_language=target, format_="html")
-    return html.unescape(result["translatedText"])
 #--------------------------------------------------------------------------------------------------
 def translate_xml(infile,outfile,source,target,engine,tags_config,parser):
     tags_a_traduire={}

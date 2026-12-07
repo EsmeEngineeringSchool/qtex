@@ -277,10 +277,9 @@ do
         done
         echo
     done 
-    # déplacer d'abord, puis ouvrir en arrière-plan : le script n'attend pas
-    # la fermeture de mupdf pour passer au document suivant
-    PDF_FINAL="$QTEX_TESTS/$(basename "${!PDF_OUTPUT}")"
-    mv "${!PDF_OUTPUT}" "$PDF_FINAL"
+    # le PDF reste dans le dossier de build ; mupdf est lancé en arrière-plan :
+    # le script n'attend pas sa fermeture pour passer au document suivant
+    PDF_FINAL="${!PDF_OUTPUT}"
     printf "génération du document : %s\n" "$PDF_FINAL"
     mupdf -r 216 "$PDF_FINAL" 2> /dev/null &
     echo

@@ -7,6 +7,22 @@ qtex2xml permet de produire des fichiers xml de questions de différents types (
 
 si l'option -o n'est pas donnée écrit dans la sortie standard (DEBUG seulement)
 
+## Barème des multichoice
+
+Les multichoice sont des cases à cocher (`<single>false</single>`) : Moodle additionne les
+fractions des cases cochées. Pour que tout cocher ne donne jamais 100 %, chaque mauvaise
+réponse notée `0` dans le qtex reçoit la pénalité `-min(100/nC, 100/nF)`
+(nC bonnes réponses, nF mauvaises) :
+
+| bonnes réponses (sur 4) | bonne | mauvaise | tout cocher |
+| --- | --- | --- | --- |
+| 1 | 100 | -33.33 | 0 % |
+| 2 | 50 | -50 | 0 % |
+| 3 | 33.33 | -33.33 | 67 % |
+
+Une question qui contient déjà une note négative garde son barème.
+`--sans-penalite` garde les 0 (ancien comportement).
+
 
 ## À propos du format de question `qtex`
 

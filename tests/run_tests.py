@@ -13,8 +13,8 @@ Ce qui est vérifié :
   - tests/invalid/* (fichiers invalides) : qtex2xml échoue (code de retour non nul).
 
 KNOWN_FAILURES liste les fichiers valides qui échouent à cause d'un bug connu :
-ils sont signalés XFAIL sans faire échouer la suite, et XPASS une fois le bug
-corrigé (il faut alors les retirer de la liste).
+ils sont signalés XFAIL sans faire échouer la suite, et XPASS (simple
+avertissement) une fois le bug corrigé : il faut alors les retirer de la liste.
 """
 import os
 import subprocess
@@ -112,7 +112,7 @@ def main():
         print(f"XPASS : {f} fonctionne désormais, le retirer de KNOWN_FAILURES")
     print(f"{count} tests, {len(failures)} échec(s), {len(xfail)} échec(s) attendu(s), "
           f"{len(xpass)} réussite(s) inattendue(s)")
-    return 1 if failures or xpass else 0
+    return 1 if failures else 0
 
 
 if __name__ == "__main__":

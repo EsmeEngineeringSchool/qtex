@@ -72,7 +72,10 @@ def default_values_before(entries, filename=None):
         case "truefalse":
             if not has_key("ANSW_FBACK"): info["ANSW_FBACK"] = [None] * 2
             if not has_key("ANSW_TEXT"):  info["ANSW_TEXT"]  = [""] * 2
-            if not has_key("ANSW_GRAD"): info["ANSW_GRAD"]  = ["0"] * 2
+            # une seule réponse donnée sans note : check_values_after la note 100 et
+            # ajoute l'opposée à 0 ; il faut donc laisser ANSW_GRAD vide ici
+            if not has_key("ANSW_GRAD"):
+                info["ANSW_GRAD"] = [] if count_key("ANSW_TEXT") == 1 else ["0"] * 2
             if not has_key("ANSW_IMG"):  info["ANSW_IMG"]   = [""] * 2
         case "multichoice" | "numerical" | "multichoicewiris" | "shortanswerwiris" | "matching" | "shortanswer":
             if not has_key("ANSW_FBACK"): info["ANSW_FBACK"] = [None] * m

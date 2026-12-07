@@ -1,0 +1,3 @@
+#TYPE multichoice
+#NAME missing_keys
+#Q Aucune réponse (#ANSW_TEXT, #ANSW_GRAD...) : erreur missing_keys attendue.

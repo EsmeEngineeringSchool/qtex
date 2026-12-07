@@ -115,3 +115,14 @@ def test_qtex2beamer_option_n(env, tmp_path, option_n):
     assert any(a.startswith("pdflatex") for a in appels(env))
     time.sleep(0.5)   # mupdf est lancé en arrière-plan
     assert any(a.startswith("mupdf") for a in appels(env)) == (not option_n)
+
+
+def test_qtex2exam_ordre_sans_erreur_ni_fichier_temporaire(env, tmp_path):
+    # avec -o, nb_qtex doit être défini (sinon bc affiche une erreur de syntaxe)
+    # et aucun fichier temporaire ne doit rester dans le dossier courant
+    r = lancer(env, "qtex2exam", "-q", str(EXAM / "questions"), "-o", str(EXAM / "ordre.txt"),
+               *OPTIONS_EXAM, cwd=tmp_path)
+    assert r.returncode == 0, r.stderr
+    assert "syntax error" not in r.stderr
+    assert "100 %" in r.stdout
+    assert not (tmp_path / "tmp_qtex").exists()

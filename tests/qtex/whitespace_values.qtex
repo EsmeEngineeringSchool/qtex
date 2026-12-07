@@ -1,0 +1,9 @@
+#TYPE multichoice
+#NAME Espaces et tabulations autour des valeurs   
+#Q	Clé séparée de sa valeur par une tabulation   
+#GFBACK
+#TAGS
+#ANSW_GRAD    100   
+#ANSW_GRAD 0
+#ANSW_TEXT   espaces en tête conservés, en queue retirés   
+#ANSW_TEXT b

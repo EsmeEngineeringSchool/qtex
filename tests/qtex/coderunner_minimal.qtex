@@ -1,0 +1,8 @@
+#TYPE coderunner
+#NAME Coderunner minimal (python3 par défaut, valeurs par défaut des cas)
+#Q Affecter 1 à x.
+#CR_ANSWER
+x = 1
+#END CR_ANSWER
+#CR_CASE_CODE print(x)
+#CR_CASE_EXPECTED 1

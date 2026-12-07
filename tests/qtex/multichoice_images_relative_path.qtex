@@ -1,0 +1,8 @@
+#TYPE multichoice
+#NAME Images (question et réponses) désignées par un chemin relatif
+#Q Quelle image ?
+#Q_IMG ../../exemples/qtex/assets/double_diagramme.png
+#ANSW_GRAD 100
+#ANSW_GRAD 0
+#ANSW_IMG ../../exemples/qtex/assets/champ_1.png 64 48
+#ANSW_IMG ../../exemples/qtex/assets/champ_2.png 64 48

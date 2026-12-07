@@ -1,0 +1,8 @@
+#TYPE truefalse
+#NAME Exemple de question truefalse dont la bonne réponse est « faux »
+#Q La commande <tt>rm</tt> place les fichiers supprimés dans une corbeille.
+#ANSW_GRAD 100
+#ANSW_TEXT false
+#ANSW_FBACK Exact : rm supprime définitivement les fichiers.
+#ANSW_FBACK Non : il n'y a pas de corbeille avec rm.
+#TAGS qtex2xml exemple truefalse

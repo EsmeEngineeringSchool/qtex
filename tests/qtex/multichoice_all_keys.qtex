@@ -1,0 +1,25 @@
+#TYPE multichoice
+#NAME Multichoice utilisant toutes les clés possibles
+#Q_LONG
+Question longue.
+#END Q_LONG
+#EXTRA_Q_LONG
+<p>Texte additionnel.</p>
+#END EXTRA_Q_LONG
+#GFBACK_LONG
+Retour général
+sur plusieurs lignes.
+#END GFBACK_LONG
+#CFBACK correct
+#PFBACK partiel
+#IFBACK incorrect
+#ANSW_GRAD 100
+#ANSW_GRAD 0
+#ANSW_TEXT courte
+#ANSW_TEXT_LONG
+longue
+sur deux lignes
+#END ANSW_TEXT_LONG
+#ANSW_FBACK retour 1
+#ANSW_FBACK retour 2
+#TAGS a b c

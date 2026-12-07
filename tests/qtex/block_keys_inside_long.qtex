@@ -1,0 +1,17 @@
+#TYPE multichoice
+#NAME Clés et lignes vides à l'intérieur d'un bloc long
+#Q_LONG
+
+Première ligne après une ligne vide (retirée).
+#Q cette ligne ressemble à une clé mais reste du texte
+#TYPE matching
+# commentaire apparent, conservé tel quel
+
+#END ANSW_TEXT_LONG  (n'est pas la bonne fin, reste du texte)
+Dernière ligne avant une ligne vide (retirée).
+
+#END Q_LONG
+#ANSW_GRAD 100
+#ANSW_GRAD 0
+#ANSW_TEXT oui
+#ANSW_TEXT non

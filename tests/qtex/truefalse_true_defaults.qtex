@@ -1,0 +1,4 @@
+#TYPE truefalse
+#NAME Truefalse minimal : seule la bonne réponse est donnée
+#Q Vrai ?
+#ANSW_TEXT true

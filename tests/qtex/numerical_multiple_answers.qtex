@@ -1,0 +1,12 @@
+#TYPE numerical
+#NAME Numerical avec plusieurs réponses et notes partielles
+#Q Donner une valeur approchée de pi.
+#ANSW_GRAD 100
+#ANSW_GRAD 50
+#ANSW_GRAD 0
+#ANSW_TEXT 3.14159
+#ANSW_TEXT 3.14
+#ANSW_TEXT -1e3
+#ANSW_FBACK précis
+#ANSW_FBACK peu précis
+#ANSW_FBACK notation scientifique négative

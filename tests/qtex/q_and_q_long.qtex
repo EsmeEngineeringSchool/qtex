@@ -1,0 +1,10 @@
+#TYPE multichoice
+#NAME Q et Q_LONG présents : le dernier dans le fichier l'emporte
+#Q Version courte (écrasée)
+#Q_LONG
+Version longue (retenue)
+#END Q_LONG
+#ANSW_GRAD 100
+#ANSW_GRAD 0
+#ANSW_TEXT a
+#ANSW_TEXT b

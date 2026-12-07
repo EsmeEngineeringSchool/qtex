@@ -1,0 +1,9 @@
+#TYPE truefalse
+#NAME Truefalse entièrement explicite
+#Q Vrai ?
+#ANSW_GRAD 0
+#ANSW_GRAD 100
+#ANSW_TEXT true
+#ANSW_TEXT false
+#ANSW_FBACK non
+#ANSW_FBACK oui

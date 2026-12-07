@@ -1,0 +1,11 @@
+#TYPE multichoice
+#NAME Multichoice à plusieurs bonnes réponses et barème négatif
+#Q Cocher les nombres premiers.
+#ANSW_GRAD 50
+#ANSW_GRAD 50
+#ANSW_GRAD -50
+#ANSW_GRAD -50
+#ANSW_TEXT 2
+#ANSW_TEXT 3
+#ANSW_TEXT 4
+#ANSW_TEXT 9

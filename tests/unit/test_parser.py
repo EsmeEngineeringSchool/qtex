@@ -31,10 +31,6 @@ CODE_ATTENDU = {
     "unknown_type.qtex": "unknown_type",
     "unknown_language.qtex": "unknown_language",   # ajouté par #24
 }
-# bugs connus : le fichier est refusé, mais pas avec une ParseError
-BUGS_CONNUS = {
-    "coderunner_bad_display.qtex": "check_values_after lève une AssertionError au lieu d'une ParseError",
-}
 
 
 def test_tokenize_entrees_courtes_et_longues():
@@ -49,10 +45,8 @@ def test_tokenize_entrees_courtes_et_longues():
 
 
 @pytest.mark.parametrize("path", INVALIDES, ids=lambda p: p.name)
-def test_fichiers_invalides(path, request):
+def test_fichiers_invalides(path):
     assert path.name in CODE_ATTENDU, f"ajouter {path.name} à CODE_ATTENDU"
-    if path.name in BUGS_CONNUS:
-        request.applymarker(pytest.mark.xfail(reason=BUGS_CONNUS[path.name], strict=True))
     with open(path) as f, pytest.raises(ParseError) as exc:
         readqtex(str(path.parent), f)
     assert exc.value.code == CODE_ATTENDU[path.name]

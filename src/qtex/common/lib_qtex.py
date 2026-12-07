@@ -134,7 +134,7 @@ def _fill(info, entries, specs):
 
 # ----------------------------------------------------------------------------------------------
 # Vérifier quelques valeurs données à certaines clés
-def check_values_after(info):
+def check_values_after(info, entries=(), filename=None):
     ALLOWED_CR_CASE_DISPLAY = ["SHOW", "HIDE", "HIDE_IF_SUCCEED", "HIDE_IF_FAIL"]
     match info["TYPE"]:
         case "truefalse":
@@ -152,7 +152,13 @@ def check_values_after(info):
                 info["ANSW_TEXT"].append("false" if info["ANSW_TEXT"][0] == "true" else "true")
         case "coderunner":
             for v in info["CR_CASE_DISPLAY"]:
-                assert v in ALLOWED_CR_CASE_DISPLAY, f"{v} is not in CR_CASE_DISPLAY\nCheck your input"
+                if v not in ALLOWED_CR_CASE_DISPLAY:
+                    line = next((e.line_start for e in entries
+                                 if e.key == "CR_CASE_DISPLAY" and e.value == v), 1)
+                    raise ParseError(line, "bad_display",
+                                     f"valeur de #CR_CASE_DISPLAY non supportée : {v} "
+                                     f"(attendu : {', '.join(ALLOWED_CR_CASE_DISPLAY)})",
+                                     filename)
         case _:
             return
 
@@ -206,5 +212,5 @@ def readqtex(path, file):
                          f"langage coderunner non supporté : {info['CR_TYPE']} "
                          f"(attendu : {', '.join(CR_LANGUAGES)})",
                          filename)
-    check_values_after(info)
+    check_values_after(info, entries, filename)
     return info

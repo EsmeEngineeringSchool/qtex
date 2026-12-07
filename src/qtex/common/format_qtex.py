@@ -71,7 +71,7 @@ coderunnerinfo       = ['CR_TYPE',\
                         'CR_CASE_ASEXAMPLE']
 stackinfo            = ['STACK_QVAR','STACK_SFBACK']
 shortanswerwirisinfo = ['ANSW_FBACK','ANSW_GRAD','ANSW_TEXT']
-multichoicewirisinfo = []
+multichoicewirisinfo = multichoiceinfo
 matchinginfo         = ['CFBACK','PFBACK','IFBACK',('ANSW_TEXT','ANSW_TEXT_LONG'), ('SUB_Q','SUB_Q_LONG')]
 
 
@@ -90,8 +90,12 @@ infos={"global"           : globalinfo ,  \
       }
 
 # entrées multiples exigées de même taille et au moins une doit être présente
-types_with_requirements = ["multichoice","numerical","coderunner","matching"]
+types_with_requirements = ["multichoice","numerical","coderunner","matching",
+                           "multichoicewiris","shortanswer","shortanswerwiris"]
 same_number={"multichoice" :[ 'ANSW_FBACK','ANSW_GRAD','ANSW_TEXT',"ANSW_IMG"],
+             "multichoicewiris" :[ 'ANSW_FBACK','ANSW_GRAD','ANSW_TEXT',"ANSW_IMG"],
+             "shortanswer" :[ 'ANSW_FBACK','ANSW_GRAD','ANSW_TEXT',"ANSW_IMG"],
+             "shortanswerwiris" :[ 'ANSW_FBACK','ANSW_GRAD','ANSW_TEXT'],
              "numerical"   :[ 'ANSW_FBACK','ANSW_GRAD','ANSW_TEXT'],
              "matching"    :[ 'ANSW_FBACK','ANSW_GRAD','ANSW_TEXT', "SUB_Q"],
              "coderunner"  :[ 'CR_CASE_MARK','CR_CASE_CODE','CR_CASE_ASEXAMPLE','CR_CASE_EXPECTED',

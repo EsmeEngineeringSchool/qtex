@@ -80,7 +80,8 @@ def test_qtex2exam_ordre_impose(env, tmp_path):
     for doc in ("enonce", "corrige"):
         tex = (build / f"TEST_P1_2026-2027_examen_test_{doc}.tex").read_text()
         assert ordre_des_questions(tex) == ["gamma", "alpha", "beta"]
-        assert (tmp_path / "root" / "tests" / f"TEST_P1_2026-2027_examen_test_{doc}.pdf").exists()
+        assert (build / f"TEST_P1_2026-2027_examen_test_{doc}.pdf").exists()
+        assert not (tmp_path / "root" / "tests" / f"TEST_P1_2026-2027_examen_test_{doc}.pdf").exists()
     assert sum(a.startswith("pdflatex") for a in appels(env)) == 4   # 2 runs x 2 documents
 
 

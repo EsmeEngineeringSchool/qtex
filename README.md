@@ -28,7 +28,8 @@ de `bin/` où se trouve le script, même appelé via un lien symbolique (`~/bin/
 Deux variables d'environnement permettent de changer ce comportement :
 
 - `QTEX_ROOT`  : racine du dépôt (templates LaTeX dans `src/qtex/qtex2latex/templates/`) ;
-- `QTEX_BUILD` : dossier de compilation LaTeX (défaut : `tests/build` du dépôt).
+- `QTEX_BUILD` : dossier de compilation LaTeX, où sont aussi écrits les PDF produits
+  (défaut : `tests/build` du dépôt).
 
 ### Exemples et tests
 

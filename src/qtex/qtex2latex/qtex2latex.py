@@ -343,6 +343,9 @@ def coderunner_to_latex(info,outfile,numlines=18,corrige=True):
             language='[style=colorPython]\n'
         case "bash" :
             language='[style=colorBash]\n'
+        case _ :
+            # impossible : lib_qtex refuse tout autre #CR_TYPE
+            raise ValueError(f"langage coderunner non supporté : {info['CR_TYPE']}")
     if corrige :
         code_displayed = info['CR_ANSWER']
     else:

@@ -1,0 +1,25 @@
+#TYPE multichoice
+#NAME Exemple de question multichoice avec un retour par réponse
+#Q_LONG
+<p>Quelle commande affiche le contenu d'un fichier texte dans le terminal ?</p>
+#END Q_LONG
+#GFBACK_LONG
+<p>La commande <tt>cat</tt> (pour <em>concatenate</em>) affiche le contenu
+d'un ou plusieurs fichiers.</p>
+#END GFBACK_LONG
+#CFBACK Bravo ! Votre réponse est correcte.
+#PFBACK Votre réponse est partiellement correcte.
+#IFBACK Votre réponse est incorrecte.
+#ANSW_GRAD 100
+#ANSW_GRAD 0
+#ANSW_GRAD 0
+#ANSW_TEXT <tt>cat fichier.txt</tt>
+#ANSW_TEXT <tt>ls fichier.txt</tt>
+#ANSW_TEXT_LONG
+<tt>cd fichier.txt</tt>
+(sur plusieurs lignes grâce à ANSW_TEXT_LONG)
+#END ANSW_TEXT_LONG
+#ANSW_FBACK Oui : cat affiche le contenu.
+#ANSW_FBACK Non : ls liste le nom du fichier, pas son contenu.
+#ANSW_FBACK Non : cd change de répertoire et échoue sur un fichier.
+#TAGS qtex2xml exemple multichoice feedback

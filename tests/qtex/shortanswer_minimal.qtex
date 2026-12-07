@@ -1,0 +1,5 @@
+#TYPE shortanswer
+#NAME Shortanswer minimal
+#Q Capitale de la France ?
+#ANSW_GRAD 100
+#ANSW_TEXT Paris

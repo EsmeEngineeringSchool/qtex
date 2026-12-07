@@ -1,0 +1,8 @@
+#TYPE multichoice
+#NAME mismatched_count
+#Q Trois propositions mais seulement deux notes : erreur mismatched_count attendue.
+#ANSW_TEXT a
+#ANSW_GRAD 100
+#ANSW_TEXT b
+#ANSW_GRAD 0
+#ANSW_TEXT c

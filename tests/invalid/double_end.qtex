@@ -1,0 +1,8 @@
+#TYPE multichoice
+#NAME bloc fermé deux fois
+#Q_LONG
+texte
+#END Q_LONG
+#END Q_LONG
+#ANSW_GRAD 100
+#ANSW_TEXT a

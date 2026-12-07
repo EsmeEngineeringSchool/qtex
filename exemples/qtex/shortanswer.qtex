@@ -5,6 +5,8 @@
 #PFBACK Votre réponse est partiellement correcte.
 #IFBACK Votre réponse est incorrecte.
 #Q Combien font deux et deux ?
-#ANSW_GRAD 100.0 
+#ANSW_GRAD 100
+#ANSW_GRAD 100
 #ANSW_TEXT quatre
+#ANSW_TEXT 4
 #TAGS qtex2xml exemple shortanswer template 

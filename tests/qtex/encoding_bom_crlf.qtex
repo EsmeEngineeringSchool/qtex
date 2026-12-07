@@ -1,0 +1,10 @@
+﻿#TYPE multichoice
+#NAME Fichier avec BOM UTF-8 et fins de ligne CRLF
+#Q_LONG
+Question
+sur deux lignes
+#END Q_LONG
+#ANSW_GRAD 100
+#ANSW_GRAD 0
+#ANSW_TEXT a
+#ANSW_TEXT b

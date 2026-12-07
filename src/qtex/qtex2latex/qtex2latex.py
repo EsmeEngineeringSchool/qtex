@@ -96,7 +96,9 @@ def ans_to_frame(answ_text,answ_grad,answ_img,path,index,corrige=True):
 def ans_to_amc(answ_text,answ_img,path):
     if not len(answ_img) :
         return f"{answ_text}"
-    print("TODO : gérer les images avec AMC")
+    # même rendu que ans_to_latex : "<fichier> <largeur> <hauteur>"
+    filepath_img = path + answ_img.split(" ")[0]
+    return f"\\includegraphics[width=0.5\\linewidth]{{{filepath_img}}}"
 # --------------------------------------------------------------------------
 def write_question_latex(info,outfile):
     if len(info["EXTRA_Q_LONG"]) :
@@ -279,7 +281,7 @@ def numerical_to_amc(info,outfile,**kwargs):
 # --------------------------------------------------------------------------
 def matching_to_latex(info,outfile,corrige=True,shuffle=[0,1,2,3]):
     write_question_latex(info,outfile)
-    outfile.write(macro('indent')+macro('resizebox','\linewidth')+'{!}{%'+newline())
+    outfile.write(macro('indent')+macro('resizebox',r'\linewidth')+'{!}{%'+newline())
     outfile.write(begin("tikzpicture"))
     maxwidth_sub_q, maxwidth_answ_text = (max(map(len,info['SUB_Q']))+8)*1.51323 , (max(map(len,info['ANSW_TEXT']))+8)*1.51323
     indices=[k for k in range(len(info['SUB_Q']))]
@@ -304,7 +306,7 @@ def matching_to_frame(info,outfile,**kwargs):
     else:
         out+=[begin("blockQues")]
     out+=[macro("emph",info["Q"])]
-    out+=[macro('indent')+macro('resizebox','\linewidth')+'{!}{%'+newline()]
+    out+=[macro('indent')+macro('resizebox',r'\linewidth')+'{!}{%'+newline()]
     out+=[begin("tikzpicture")]
     maxwidth_sub_q, maxwidth_answ_text = (max(map(len,info['SUB_Q']))+8)*1.51323 , (max(map(len,info['ANSW_TEXT']))+8)*1.51323
     indices=[k for k in range(len(info['SUB_Q']))]
@@ -334,21 +336,24 @@ def coderunner_to_latex(info,outfile,numlines=18,corrige=True):
     numline=numlines*0.5
     range_for=','.join([f"{numlines*0.5-k*0.5}" for k in range(1,3)])+',...,0.0} {\n'
     outfile.write(macro('foreach')+' '+macro('y')+'[count='+macro('n')+'] in {'+f"{range_for}")
-    outfile.write(macro('node')+"[anchor=east, font=\\ttfamily\small,align=right] at (-0.1,"+macro('y')+') {'+macro('n')+"};\n")
+    outfile.write(macro('node')+r"[anchor=east, font=\ttfamily\small,align=right] at (-0.1,"+macro('y')+') {'+macro('n')+"};\n")
     outfile.write("}\n")
     match info["CR_TYPE"]:
         case "python3" :
             language='[style=colorPython]\n'
         case "bash" :
             language='[style=colorBash]\n'
+        case _ :
+            # impossible : lib_qtex refuse tout autre #CR_TYPE
+            raise ValueError(f"langage coderunner non supporté : {info['CR_TYPE']}")
     if corrige :
         code_displayed = info['CR_ANSWER']
     else:
         code_displayed = info['CR_PRELOAD']
-    outfile.write(macro('node')+"[anchor=north west, font=\\ttfamily\small,inner sep=0] at (0.1,"+f"{numline}cm"+"+0.5ex) {"+\
-                  begin("minipage",options=True)+'{\linewidth}\n'+\
-                  begin("lstlisting",options=True)+language+\
-                  code_displayed+\
+    outfile.write(macro('node')+r"[anchor=north west, font=\ttfamily\small,inner sep=0] at (0.1,"+f"{numline}cm"+"+0.5ex) {"+\
+                  begin("minipage",arguments=r"\linewidth")+"\n"+\
+                  begin("lstlisting")+language+\
+                  code_displayed+"\n"+\
                   end("lstlisting")+\
                   end("minipage")+"};\n")
     outfile.write(end("tikzpicture"))
@@ -447,7 +452,8 @@ def parsing():
     if output.name !="<stdout>":
         output.seek(0,0)
         output.truncate()
-    path=os.path.dirname(args.input[0].name)+'/'
+    dirname=os.path.dirname(args.input[0].name)
+    path = './' if not dirname else dirname+'/'
     filespath=args.input
     return path,filespath,output,args.corrige,(args.shuffle,args.seed)
 #--------------------------------------------------------------------------------------------------
@@ -463,6 +469,11 @@ LATEX_ESC = {
     "~":  r"\textasciitilde{}",
 }
 LATEX_ESC_RE = re.compile("[" + re.escape("".join(LATEX_ESC)) + "]")
+# annule LATEX_ESC (chemins de fichiers déjà échappés, ex. src d'une balise <img>)
+def latex_unescape(t):
+    for c, esc in LATEX_ESC.items():
+        if c != "\\": t = t.replace(esc, c)
+    return t.replace(LATEX_ESC["\\"], "\\")
 def html_to_tex(info):
     filters=[]
     filters+=[lambda t : LATEX_ESC_RE.sub(lambda m: LATEX_ESC[m.group()], t)]
@@ -478,10 +489,13 @@ def html_to_tex(info):
     filters+=[lambda t : re.sub(r"&amp;", r"\\&", t)]
     filters+=[lambda t : re.sub(r"&gt;", r">", t)]
     filters+=[lambda t : re.sub(r"&lt;", r"<", t)]
-    filters+=[lambda t : re.sub(r"<img[^>]*\bsrc=\"([^\"]+)\"[^>]*>",r"\\begin{center}\n\\includegraphics[width=0.5\\linewidth]{\1}\\end{center}\n",t,flags=re.DOTALL)]
+    filters+=[lambda t : re.sub(r"<img[^>]*\bsrc=\"([^\"]+)\"[^>]*>",
+                                lambda m: "\\begin{center}\n\\includegraphics[width=0.5\\linewidth]{"+latex_unescape(m.group(1))+"}\\end{center}\n",
+                                t,flags=re.DOTALL)]
     filters+=[lambda t : re.sub(r"@@PLUGINFILE@@",rf"{info['PATH']}assets",t,flags=re.DOTALL)]
     for key in info :
-        if key in ["CR_PRELOAD","CR_ANSWER","ID","NAME"] : continue
+        # code, identifiants et chemins de fichiers : pas d'échappement LaTeX
+        if key in ["CR_PRELOAD","CR_ANSWER","ID","NAME","PATH","Q_IMG","ANSW_IMG"] : continue
         for f in filters:
             if info[key] is not None :
                 if isinstance(info[key],list):

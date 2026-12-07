@@ -202,7 +202,7 @@ def readqtex(path, file):
     _fill(info, entries, infos[qtype])
     if qtype == "coderunner" and info["CR_TYPE"] not in CR_LANGUAGES:
         line = next((e.line_start for e in entries if e.key == "CR_TYPE"), 1)
-        raise ParseError(line,
+        raise ParseError(line, "unknown_language",
                          f"langage coderunner non supporté : {info['CR_TYPE']} "
                          f"(attendu : {', '.join(CR_LANGUAGES)})",
                          filename)

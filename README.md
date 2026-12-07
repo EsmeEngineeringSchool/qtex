@@ -42,6 +42,14 @@ Deux variables d'environnement permettent de changer ce comportement :
 Ouvrir `tools/moodle_xml_viewer.html` dans un navigateur  
 et charger un fichier depuis `exemples/xml/`.
 
+### Tests
+
+    python3 -m pytest tests/unit
+
+- `tests/unit/test_parser.py` : tokenizer, lecture des exemples et refus des fichiers de `tests/invalid/`.
+- `tests/unit/test_scripts.py` : `qtex2exam` (banque `tests/qtex2exam/`) et `qtex2beamer` (`tests/qtex2beamer/`),
+  avec de faux `pdflatex` et `mupdf` : LaTeX n'est pas nécessaire.
+
 ## TODO
 Un script de filtre du type `html2tex` est manquant et pourrait aller dans `qtex/common/`
 

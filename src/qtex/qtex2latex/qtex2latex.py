@@ -75,10 +75,11 @@ def ans_to_latex(answ_text,answ_grad,answ_img,path,index,corrige=True):
         img_code = f"{macro('fbox')}{{{img_code}}}"
     return f"{label} {img_code}"
 # --------------------------------------------------------------------------
-def ans_to_frame(answ_text,answ_grad,answ_img,path,index,corrige=True):
+# couleurs des bonnes / mauvaises réponses dans les frames (option --couleurs)
+COULEURS_FRAME = ["OliveGreen", "BrickRed"]
+def ans_to_frame(answ_text,answ_grad,answ_img,path,index,corrige=True,reveler=False):
     grad = float(answ_grad)
-    if corrige :
-        color = "OliveGreen" if grad > 0 else "BrickRed"
+    color = COULEURS_FRAME[0] if grad > 0 else COULEURS_FRAME[1]
     symbol = "\\cmark" if grad > 0 else "\\xmark"
     if answ_img:
         # séparer nom fichier, largeur, hauteur
@@ -87,9 +88,11 @@ def ans_to_frame(answ_text,answ_grad,answ_img,path,index,corrige=True):
         content = f"\\includegraphics[width=0.5\\linewidth]{{{filepath_img}}}"
     else:
         content = answ_text
+    if reveler :
+        # énoncé sur le 1er transparent, correction révélée au 2e (diapositives de cours)
+        return f"\\item \\color<2->{{{color}}}{{{content}}}\\only<2->{{~{symbol}}}"
     if corrige :
-        correction = f"{{~{symbol}}}" 
-        return f"\\item \\color{{{color}}}{{{content}}}{correction}"
+        return f"\\item \\color{{{color}}}{{{content}}}{{~{symbol}}}"
     else:
         return f"\\item {{{content}}}"
 # --------------------------------------------------------------------------
@@ -133,6 +136,7 @@ def multichoice_to_latex(info,outfile,corrige=True,shuffle=[0,1,2,3]):
 def multichoice_to_frame(info,outfile,**kwargs):
     wooclap=kwargs.get("wooclap_name","")
     corrige=kwargs.get("corrige",True)
+    reveler=kwargs.get("reveler",False)
     shuffle=kwargs.get("shuffle",[0,1,2,3])
     out=[begin("frame")]
     if len(wooclap) :
@@ -144,7 +148,7 @@ def multichoice_to_frame(info,outfile,**kwargs):
     answ=list(zip(info['ANSW_TEXT'],info['ANSW_GRAD'],info['ANSW_IMG']))
     answ=[answ[i] for i in shuffle]
     for k, (answ_txt,answ_grad,answ_img) in enumerate(answ):
-        out+=[ans_to_frame(answ_txt,answ_grad,answ_img,info['PATH'],k,corrige=corrige)]
+        out+=[ans_to_frame(answ_txt,answ_grad,answ_img,info['PATH'],k,corrige=corrige,reveler=reveler)]
     out+=[end("itemize")]
     if len(wooclap) : 
         out+=[end("blockWooclap")]
@@ -299,6 +303,7 @@ def matching_to_latex(info,outfile,corrige=True,shuffle=[0,1,2,3]):
 def matching_to_frame(info,outfile,**kwargs):
     wooclap=kwargs.get("wooclap_name","")
     corrige=kwargs.get("corrige",True)
+    reveler=kwargs.get("reveler",False)
     shuffle=kwargs.get("shuffle",[0,1,2,3])
     out=[begin("frame")]
     if len(wooclap) :
@@ -306,20 +311,27 @@ def matching_to_frame(info,outfile,**kwargs):
     else:
         out+=[begin("blockQues")]
     out+=[macro("emph",info["Q"])]
-    out+=[macro('indent')+macro('resizebox',r'\linewidth')+'{!}{%'+newline()]
-    out+=[begin("tikzpicture")]
     maxwidth_sub_q, maxwidth_answ_text = (max(map(len,info['SUB_Q']))+8)*1.51323 , (max(map(len,info['ANSW_TEXT']))+8)*1.51323
     indices=[k for k in range(len(info['SUB_Q']))]
     shuff=list(zip(info['ANSW_TEXT'],indices))
     shuff=[shuff[i] for i in shuffle]
     shuff_answ_text,indices=zip(*shuff)
-    for k,(subq,answ_text) in enumerate(zip(info['SUB_Q'],shuff_answ_text)) :
-        out+=[tikz_matching(k,subq,answ_text,gw=maxwidth_sub_q,dw=maxwidth_answ_text)]
-    if corrige:
-        relie_indices = [indices.index(k) for k in range(len(indices))]
-        out+=[tikz_relie(relie_indices)]
-    out+=[end("tikzpicture")]
-    out+=['}']
+    def picture(relier):
+        pic=[macro('indent')+macro('resizebox',r'\linewidth')+'{!}{%'+newline()]
+        pic+=[begin("tikzpicture")]
+        for k,(subq,answ_text) in enumerate(zip(info['SUB_Q'],shuff_answ_text)) :
+            pic+=[tikz_matching(k,subq,answ_text,gw=maxwidth_sub_q,dw=maxwidth_answ_text)]
+        if relier:
+            relie_indices = [indices.index(k) for k in range(len(indices))]
+            pic+=[tikz_relie(relie_indices)]
+        pic+=[end("tikzpicture")]
+        pic+=['}']
+        return pic
+    if reveler :
+        # sans les traits au 1er transparent, avec les traits ensuite
+        out+=['\\only<1>{%']+picture(False)+['}%','\\only<2->{%']+picture(True)+['}%']
+    else:
+        out+=picture(corrige)
     if len(wooclap) : 
         out+=[end("blockWooclap")]
     else:
@@ -372,12 +384,13 @@ def qtex_to_latex(info,outfile,corrige,shuffle):
             print("\n"f"le type {info['TYPE']} n'est pas disponible au format LaTeX""\n",file=sys.stderr)
     outfile.write(macro("clearpage")+"\n")
 # --------------------------------------------------------------------------
-def qtex_to_frame(info,outfile,corrige,shuffle):
+def qtex_to_frame(info,outfile,corrige,shuffle,wooclap_name="",reveler=False):
+    opts=dict(corrige=corrige,shuffle=shuffle,wooclap_name=wooclap_name,reveler=reveler)
     match info["TYPE"]:
         case "multichoice":
-            multichoice_to_frame(info,outfile,corrige=corrige,shuffle=shuffle)
+            multichoice_to_frame(info,outfile,**opts)
         case "matching":
-            matching_to_frame(info,outfile,corrige=corrige,shuffle=shuffle)
+            matching_to_frame(info,outfile,**opts)
         case _:
             print("\n"f"le type {info['TYPE']} n'est pas disponible au format frame (Beamer/LaTeX)""\n",file=sys.stderr)
     outfile.write("\n")
@@ -432,7 +445,7 @@ def permutation(info, shuffle=None, seed=None):
     return ordre
 #--------------------------------------------------------------------------------------------------
 # main parsing function
-def parsing():
+def parsing(frame=False):
     parser = argparse.ArgumentParser()
     parser.add_argument('-i','--input', nargs='+', type=argparse.FileType('r'),
                         help='input files (on single or a set)',required=True)
@@ -447,7 +460,21 @@ def parsing():
     melange.add_argument('--seed',
                          help='graine du mélange : même ordre pour l\'énoncé et le corrigé '
                               '(et pour les versions FR/EN d\'une même question)')
+    if frame :
+        parser.add_argument('-w','--wooclap', default="", metavar='NOM',
+                            help='bloc blockWooclap au lieu de blockQues ; NOM est affiché '
+                                 'dans le titre du bloc (ex. "Cours03 -- code GPPQOR")')
+        parser.add_argument('-r','--reveler', action='store_true', default=False,
+                            help='énoncé au 1er transparent, correction révélée au 2e '
+                                 '(\\color<2->, \\only<2->) comme dans les diapositives de cours')
+        parser.add_argument('--couleurs', nargs=2, metavar=('BONNE','MAUVAISE'),
+                            default=COULEURS_FRAME,
+                            help='couleurs xcolor des bonnes et mauvaises réponses '
+                                 '(défaut : OliveGreen BrickRed ; diapositives ESME : vertesme rougeesme)')
     args = parser.parse_args()
+    if frame :
+        parsing.frame_options = dict(wooclap_name=args.wooclap, reveler=args.reveler)
+        COULEURS_FRAME[:] = args.couleurs
     output=args.output
     if output.name !="<stdout>":
         output.seek(0,0)
@@ -528,12 +555,12 @@ def main_qtex_to_latex():
         printinfodebug(file,info)
 #--------------------------------------------------------------------------------------------------
 def main_qtex_to_frame():
-    path,filespath,outfile,corrige,shuffle=parsing()
+    path,filespath,outfile,corrige,shuffle=parsing(frame=True)
     for file in filespath :
         if file.name.endswith("category.qtex"): continue
         info=read_or_exit(path, file)          # ← remplace readqtex(path,file)
         html_to_tex(info)
-        qtex_to_frame(info,outfile,corrige,permutation(info,*shuffle))
+        qtex_to_frame(info,outfile,corrige,permutation(info,*shuffle),**parsing.frame_options)
         printinfodebug(file,info)
 #--------------------------------------------------------------------------------------------------
 def main_qtex_to_amc():
